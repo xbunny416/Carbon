@@ -163,9 +163,16 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
 - **HUD:** a HEALTH bar above the key hints while driving (green, red below 30 %, flashes when hit). A `CarWreck` sound
   slot exists in `Config.Audio` (silent until an id is set).
 
-### 5.6 Dev panel (Studio-only)
+### 5.6 Dev panel (Studio-only — built 2026-12-19)
 
 Fill or empty the tank, damage or wreck your car, teleport to a zone, drop an oil barrel next to you, clear all oil.
+
+- **Who:** inside Studio playtests (`Config.Dev.AllowInStudio`); in live servers only `Config.Dev.AllowedUserIds`
+  (empty). A **Dev** button in the left menu, shown only to allowed players; `Services/DevService` checks every
+  command again on the server.
+- **Buttons** (`Config.Dev.Panel`): *Your car* — Fill tank, Empty tank, Repair car, Hurt car (`DamageAmount` 25),
+  Wreck car; *Oil barrels* — Drop barrel (`DropDistance` 14 studs ahead), Clear oil, Oil spawning ON / OFF;
+  *Teleport* — Center, Scrublands, Mesa Flats, Badlands (random open ground in the zone, your car comes along).
 
 ## 6. Economy and progression
 
@@ -191,7 +198,7 @@ coins or garage).
 4. **1.4 Floating oil + car spawn button + open center** — done 2026-11-23.
 5. **1.5 Ramming + Boost:** car health, crash damage, safe center, wrecks; Boost action — done 2026-12-19 (Boost
    2026-12-18, ramming + wrecks PR #19).
-6. **1.6 Dev panel** (Studio-only) for testing all of the above.
+6. **1.6 Dev panel** (Studio-only) for testing all of the above — done 2026-12-19.
 
 **Phase 2 — polish**
 

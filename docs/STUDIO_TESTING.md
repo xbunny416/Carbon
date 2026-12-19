@@ -60,13 +60,29 @@ feature; after each playtest, a dated line with the owner's notes and what was f
 
 - Drive: the FUEL bar shows at the bottom and drains as you drive (~2,500 studs on a full tank). Below a fifth it
   turns red and a "Low fuel" notice shows once.
-- Oil barrels float, bob and turn above the sand with a warm glow — rare (up to 18 on the whole map, a new one every
-  8 s), at random places, never in the center or by the cliffs, never in rocks. Drive through one: "+30 fuel" and the
+- Oil barrels float, bob and turn above the sand with a warm glow — plenty (up to 60 on the whole map, 45 at the
+  start, up to 3 more every 2 s), at random places, never in the center or by the cliffs, never in rocks. Drive through one: "+30 fuel" and the
   bar jumps. With a full tank you pass through and it stays. An untouched barrel moves elsewhere after 4 minutes.
 - Run dry: "Out of fuel" notice, the car rolls to a stop and won't drive. Getting oil into it starts it again; or
   Spawn car (new car with your old fuel, at least 25).
 - Quick tests: `Config.Fuel.BurnPerStud` = 1 (empty in 100 studs); `Config.Oil.SpawnEvery` = 1 and
   `MaxBarrels` = 60 to find barrels fast. Put them back after.
+
+## Dev panel
+
+- Studio playtests only (`Config.Dev`): a **Dev** button shows under **Cars** on the left (it never shows in a live
+  server unless your UserId is in `Config.Dev.AllowedUserIds`). Press it (or M, then pick it): three rows of buttons.
+- **Your car** (press Spawn car first, else "Dev: you have no car"): *Fill tank* / *Empty tank* (the FUEL bar jumps; an
+  empty tank stalls the car and shows STALLED, filling it starts it again), *Repair car* (HEALTH bar full), *Hurt car*
+  (-25 health; the 4th press wrecks a full starter car), *Wreck car* (explosion, driver stands beside it, press Spawn car).
+- **Oil barrels:** *Drop barrel* (one floats 14 studs in front of you; drive into it with a part-empty tank to refuel),
+  *Clear oil* (every barrel gone), *Oil spawning: ON / OFF* (OFF = no new barrels, so Clear oil stays clear).
+- **Teleport:** Center / Scrublands / Mesa Flats / Badlands put you (and your car, upright, at rest) on open ground
+  in that zone — also while you drive. Nothing should be inside you, no crash damage on arrival, no "Dev: no open
+  ground" unless a try really finds no room (press again).
+- Every press shows a short "Dev: …" notice at the top.
+- Checked in Studio by Claude (2026-12-19, one player): every button, a teleport to each zone with and without a
+  driver, the wreck and the 4-hit Damage wreck, no-car notice, pause / resume oil.
 
 ## Playtests
 
@@ -143,3 +159,11 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   workflow** once and open the game's localization table in the Creator Dashboard: the new keys (Hud.Health, Damage.*,
   Car.*, Menu.Cars) and their English text are there, with no duplicates of old rows. If it duplicates or rejects
   rows, tell me the message the run printed.
+
+- **2026-12-19:** Dev panel (PR #22) plus a fix found while testing it: **no oil barrel ever spawned** in the owner's
+  place. Cause: Studio's leftover `Workspace.Baseplate` (top at Y = 0) lay inside every barrel's clear sphere, so
+  every spot looked blocked. Fixed in `MapService` (the Baseplate and stray SpawnLocations are switched off at run
+  time; nothing is deleted — you can still delete them by hand). **Check:** press Play: about 45 barrels are out
+  within a second or two and the Output line about the Baseplate is still there (harmless). Use the Dev panel as above.
+  One thing not explained: in the first test run a car vanished a few seconds after a server-side `Sit`; three
+  replays didn't repeat it. If a car ever disappears while you sit in it, tell Claude what you did just before.

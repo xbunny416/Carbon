@@ -338,3 +338,34 @@ Done (Claude's calls on how):
   headers, rejected entries, HTTP errors) and `--dry-run` works. The API is marked Experimental and does not document
   how entries are matched (Roblox says no two entries share a Source + Context, or a Key) or where the table id is
   shown; first run it from the Actions tab and look at the Dashboard.
+
+## Dev panel (2026-12-19, build order 1.6)
+
+Bible §5.6 only said what the panel does ("fill or empty the tank, damage or wreck your car, teleport to a zone, drop
+an oil barrel next to you, clear all oil"). Claude's calls on how:
+- **Who:** the owner's standing rule — Studio playtests only (`Config.Dev.AllowInStudio`), live servers only for
+  `Config.Dev.AllowedUserIds` (empty, so nobody). `DevService` decides (`DevRules.allowed`); the Player attribute
+  `DevTools` it sets only shows the menu button. Every `DevCommand` is checked again on the server, the remote
+  accepts only a known command and a short optional target, 4 per second.
+- **Buttons** (Config.Dev.Panel, one row each): Car — Fill tank, Empty tank (the car stalls on FuelService's next
+  check), Repair car, Hurt car (25 health, goes through the normal damage code so the last hit wrecks it), Wreck car;
+  Oil — Drop barrel (14 studs in front of you), Clear oil, Oil spawning ON / OFF; Teleport — one button per zone.
+  **Repair car and Oil spawning are additions** the bible didn't list: with no repair in the game a damage test can't
+  be repeated, and "clear all oil" is pointless when 3 new barrels turn up every 2 s (pausing also keeps a barrel
+  out of the way while testing a stall).
+- **Teleport** puts you on a random open spot of the chosen zone (Center, Scrublands, Mesa Flats, Badlands: the
+  rings from `Config.World.Map.Zones`) — flat desert ground with nothing solid in a 14 × 8 × 26 box, so a car fits.
+  The last ring stops 140 studs short of the border (the cliffs). Your car comes along (upright, at rest); on foot
+  you stand beside it. Without a car only you move. The car's damage tracking is reset, so the sudden stop is not
+  counted as a crash and it gets its 3 s spawn protection again.
+- **Zone names** are the `Zone.*` strings (Center, Scrublands, Mesa Flats, Badlands), made for the 2.1 zone banner
+  to reuse.
+- **A dropped barrel** is a normal barrel (picked up, gone after 4 minutes) that doesn't count against `MaxBarrels`.
+  The pause switch is the Workspace attribute `OilPaused`, so every client's panel shows ON / OFF.
+- **Found while testing it, fixed in the same PR:** Studio's leftover `Workspace.Baseplate` (top at Y = 0) lay inside
+  every barrel's 5-stud clear sphere (barrels float at Y = 4.5), so **no oil barrel could spawn at all** in a place
+  that still had it. `MapService` now switches the Baseplate and stray SpawnLocations off (no collision, not found by
+  queries). Nothing is deleted from the place. Not-yet-explained: in the first test run, one car vanished (chassis
+  gone, driver respawned) a few seconds after a server-side `Sit`; three replays of the same steps did not repeat it.
+- Not built: spawning a specific car, resetting the Spawn car cooldown, setting an exact fuel or health value,
+  god mode, a speed multiplier.

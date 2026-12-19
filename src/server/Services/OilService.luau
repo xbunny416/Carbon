@@ -32,6 +32,7 @@ local WARMUP_RETRIES = 5 -- the first fill may take this many times longer than 
 local folder: Folder
 local random = Random.new()
 local barrels: { [Model]: number } = {} -- barrel -> time it appeared
+local paused = false -- dev tools: no new barrels while true
 
 local function groundModel(): Instance?
 	local desert = workspace:FindFirstChild("Desert")
@@ -95,18 +96,11 @@ local function carPositions(): { Vector3 }
 	return list
 end
 
-local function spawnBarrel(cars: { Vector3 })
+-- Puts a barrel floating at `spot` (nil if the barrel template is missing).
+local function place(spot: CFrame): Model?
 	local template = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Models"):FindFirstChild("OilBarrel")
 	if not template or not template:IsA("Model") then
-		return
-	end
-	local around: Vector3? = nil
-	if #cars > 0 and random:NextNumber() < Config.Oil.NearCarShare then
-		around = cars[random:NextInteger(1, #cars)]
-	end
-	local spot = findSpot(around)
-	if not spot then
-		return
+		return nil
 	end
 	local barrel = template:Clone()
 	barrel:PivotTo(spot)
@@ -114,6 +108,18 @@ local function spawnBarrel(cars: { Vector3 })
 	barrel:AddTag("OilBarrel")
 	barrel.Parent = folder
 	barrels[barrel] = os.clock()
+	return barrel
+end
+
+local function spawnBarrel(cars: { Vector3 })
+	local around: Vector3? = nil
+	if #cars > 0 and random:NextNumber() < Config.Oil.NearCarShare then
+		around = cars[random:NextInteger(1, #cars)]
+	end
+	local spot = findSpot(around)
+	if spot then
+		place(spot)
+	end
 end
 
 local function remove(barrel: Model)
@@ -165,6 +171,47 @@ local function prune(): number
 	return left
 end
 
+--[[
+	Dev tools (Services/DevService): puts one barrel floating above the desert ground under `position`, outside the
+	normal rounds and the MaxBarrels count (it still vanishes after Lifetime). false when there is no ground there.
+]]
+function OilService.dropAt(position: Vector3): boolean
+	local ground = groundModel()
+	if not ground then
+		return false
+	end
+	local down = RaycastParams.new()
+	down.FilterType = Enum.RaycastFilterType.Include
+	down.FilterDescendantsInstances = { ground }
+	local hit = workspace:Raycast(position + Vector3.new(0, 300, 0), Vector3.new(0, -400, 0), down)
+	if not hit then
+		return false
+	end
+	local at = hit.Position + Vector3.new(0, Config.Oil.HoverHeight, 0)
+	return place(CFrame.new(at) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)) ~= nil
+end
+
+-- Dev tools: removes every barrel; returns how many there were.
+function OilService.clear(): number
+	local removed = 0
+	for barrel in barrels do
+		remove(barrel)
+		removed += 1
+	end
+	return removed
+end
+
+-- Dev tools: stops (or restarts) the spawn rounds; barrels already out are still picked up. The Workspace attribute
+-- OilPaused tells every client (the dev panel shows it).
+function OilService.setPaused(value: boolean)
+	paused = value
+	workspace:SetAttribute("OilPaused", value)
+end
+
+function OilService.isPaused(): boolean
+	return paused
+end
+
 function OilService.Init(_self: any)
 	local existing = workspace:FindFirstChild("Oil")
 	if existing and existing:IsA("Folder") then
@@ -191,6 +238,9 @@ function OilService.Start(_self: any)
 		if sinceTick >= Config.Oil.Tick then
 			sinceTick = 0
 			pickups()
+		end
+		if paused then
+			return
 		end
 		if warmingUp then
 			-- The first fill: a few barrels per frame until InitialBarrels are out.
