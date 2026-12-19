@@ -318,3 +318,23 @@ Done (Claude's calls on how):
   the lights and exhaust the controller looks for by name. Head room above the seat matches the pickup (4.4 studs).
   Built from numbers only — **not seen in Studio**: expect to send screenshots for a polish pass.
 - Not built: car unlocks / prices, a preview of the model in the menu, a second seat, per-car engine sounds.
+
+## Automatic localization upload (2026-12-19)
+
+Owner: "run lune and upload csv auto" — run the Lune build and upload the strings CSV without doing it by hand.
+
+Done (Claude's calls on how):
+- `lune run assets/build` was already current (rewriting it changed nothing), so there is nothing extra to run; CI's
+  `--check` keeps it honest.
+- **Upload through Open Cloud** (`PATCH apis.roblox.com/legacy-localization-tables/v1/localization-table/tables/{id}`,
+  `x-api-key`): `tools/upload-localization` sends every CSV row as an entry (Key / Source / Context / Example, the same
+  columns as the Creator Hub CSV upload) in requests no bigger than the API's own `maxEntriesPerUpdate` (falls back to
+  50). **Add / update only: it never sends `delete`** (Roblox does not document what delete does, and a wrong delete
+  would wipe live translations). Source-language text only, no translations sent.
+- **Needs the owner:** an Open Cloud API key with the `legacy-universe:manage` permission and the game's localization
+  table id, as the repository secrets `ROBLOX_API_KEY` and `LOCALIZATION_TABLE_ID`. Secrets never go in the repo or the
+  chat. `.github/workflows/localization.yml` skips cleanly while they are unset, so merges are never blocked.
+- **Not verified against Roblox itself** (no key here): the whole flow was tried against a fake local server (batching,
+  headers, rejected entries, HTTP errors) and `--dry-run` works. The API is marked Experimental and does not document
+  how entries are matched (Roblox says no two entries share a Source + Context, or a Key) or where the table id is
+  shown; first run it from the Actions tab and look at the Dashboard.

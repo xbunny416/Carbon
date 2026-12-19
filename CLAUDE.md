@@ -117,7 +117,7 @@ run's `Game-place` artifact. **Cloud sessions:** `scripts/cloud-setup.sh` instal
 | `maps/generated/` | `Workspace.Desert` | `.rbxmx` models generated from the layouts (committed) |
 | `assets/` | — | Templates game code clones (VFX, sounds, animations, models), built from Config by `assets/build.luau` |
 | `assets/generated/` | `ReplicatedStorage.Assets` | `Assets.rbxmx` generated from `assets/` (committed) |
-| `tools/` | — | Lune helpers (csv, launch check) and `store-art/` (icon + thumbnail renderer) |
+| `tools/` | — | Lune helpers (csv, launch check, localization upload) and `store-art/` (icon + thumbnail renderer) |
 | `tests/` | — (not synced) | Lune runner `tests/run.luau`, specs in `tests/specs/*.spec.luau` |
 | `docs/` | — | Bible, progress log, decisions, Studio testing notes, lessons, launch checklist, references |
 
@@ -147,7 +147,9 @@ Files are LF on every OS (`.gitattributes`); StyLua's check and the generator ch
   rewards, odds or formulas anywhere else. Keep `docs/PROJECT_BIBLE.md` in sync when Config changes.
 - **No hard-coded UI text:** every visible string is a key in `src/localization/GameStrings.csv`, shown with
   `Localization.format(key, args)` (a spec fails on a key missing from the CSV or a literal `Text = "..."`). After
-  adding keys, upload the CSV to the game's localization table in the Creator Dashboard.
+  adding keys, the CSV goes to the game's localization table by itself: `lune run tools/upload-localization` (add /
+  update only), which `.github/workflows/localization.yml` runs when the CSV changes on main once the owner has set the
+  `ROBLOX_API_KEY` and `LOCALIZATION_TABLE_ID` repository secrets. Until then, upload it by hand in the Creator Dashboard.
 - **Networking:** every remote is declared in `src/shared/Net/Definitions.luau`. Client → server remotes list `Args`
   validators from `Net/Guard` (NaN/inf-safe, length-capped) and get a per-player rate limit (`Config.Net`, overridable
   per remote). Server code uses `Net.onServerEvent` / `Net.onServerInvoke`, never RemoteEvents directly. Never use

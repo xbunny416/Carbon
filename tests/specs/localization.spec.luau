@@ -27,6 +27,39 @@ local function walk(dir: string, out: { string })
 end
 
 return {
+	["the upload makes one add-or-update entry per CSV row and never a delete"] = function()
+		local uploader = require("../../tools/localization")
+		local entries = uploader.entries(rows)
+		expect.equal(#entries, #rows - 1, "one entry per row after the header")
+		local first = rows[2]
+		expect.equal(entries[1].identifier.key, first[1], "key")
+		expect.equal(entries[1].identifier.source, first[2], "source")
+		expect.equal(entries[1].identifier.context, first[3], "context")
+		expect.equal(entries[1].metadata.example, first[4], "example")
+		for _, entry in entries do
+			expect.truthy(entry.identifier.key ~= "" and entry.identifier.source ~= "", "key and source are set")
+			expect.equal((entry :: any).delete, nil, "no delete flag")
+		end
+		expect.equal(#uploader.entries({ { "Key", "Source", "Context", "Example" }, { "", "No key", "", "" } }), 0)
+	end,
+	["the upload splits entries into ordered requests of at most the limit"] = function()
+		local uploader = require("../../tools/localization")
+		local entries = uploader.entries(rows)
+		local batches = uploader.batches(entries, 7)
+		expect.equal(#batches, math.ceil(#entries / 7), "request count")
+		local total, previous = 0, nil
+		for _, batch in batches do
+			expect.truthy(#batch >= 1 and #batch <= 7, "batch size")
+			for _, entry in batch do
+				total += 1
+				expect.truthy(entry == entries[total], "same entries in the same order")
+			end
+			previous = batch
+		end
+		expect.equal(total, #entries, "every entry once")
+		expect.truthy(previous ~= nil, "at least one request")
+		expect.equal(#uploader.batches(entries, 0), #entries, "a size below 1 means one entry per request")
+	end,
 	["every car has a name and a menu description"] = function()
 		for id in Config.Cars.Models do
 			expect.truthy(keys[`Car.{id}`] ~= nil, `Car.{id}`)

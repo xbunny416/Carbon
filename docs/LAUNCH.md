@@ -24,7 +24,11 @@ placeholders still unset in the code.
 
 - [ ] Title, genre, description (draft it with Claude).
 - [ ] **Icon** 512×512 and **thumbnails** 1920×1080 (`tools/store-art`, or Studio screenshots of real gameplay).
-- [ ] Upload `src/localization/GameStrings.csv` to the localization table; turn on automatic translation.
+- [ ] Localization table: add the repository secrets `ROBLOX_API_KEY` (Open Cloud key with the `legacy-universe:manage`
+      permission, https://create.roblox.com/dashboard/credentials) and `LOCALIZATION_TABLE_ID`, then run the
+      "Upload localization" workflow once (Actions tab → Run workflow). After that every change to
+      `src/localization/GameStrings.csv` on main uploads itself (or run `lune run tools/upload-localization` locally).
+      Turn on automatic translation in the Creator Dashboard.
 
 ## 5. Questionnaires and policy
 

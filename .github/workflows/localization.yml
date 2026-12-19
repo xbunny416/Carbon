@@ -1,0 +1,44 @@
+name: Upload localization
+
+# Sends src/localization/GameStrings.csv to the game's Roblox localization table whenever it changes on main
+# (tools/upload-localization). It does nothing until the two repository secrets below are set:
+#   ROBLOX_API_KEY         an Open Cloud API key with the legacy-universe:manage permission
+#   LOCALIZATION_TABLE_ID  the game's localization table id
+# Add / update only: nothing is ever deleted. Run it by hand from the Actions tab with "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/localization/GameStrings.csv
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: localization-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload GameStrings.csv
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install toolchain (rokit.toml)
+        uses: CompeyDev/setup-rokit@v0.2.1
+        with:
+          cache: true
+
+      - name: Upload to the localization table
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          LOCALIZATION_TABLE_ID: ${{ secrets.LOCALIZATION_TABLE_ID }}
+        run: |
+          if [ -z "$ROBLOX_API_KEY" ] || [ -z "$LOCALIZATION_TABLE_ID" ]; then
+            echo "ROBLOX_API_KEY / LOCALIZATION_TABLE_ID are not set: skipping the upload (see docs/LAUNCH.md)."
+            exit 0
+          fi
+          lune run tools/upload-localization
