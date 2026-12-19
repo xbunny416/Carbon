@@ -25,6 +25,7 @@ and every call made where the bible is silent — read the matching entry before
 - **Built (2026-12-19):** three cars — Rusty Pickup, Dune Buggy, Heavy Hauler — picked in a Cars menu (`SelectedCar`).
 - **Built (2026-12-19):** 1.6 Studio-only dev panel (Dev menu: tank, repair / hurt / wreck, barrels, zone teleport).
   Found and fixed while testing it: a leftover Studio Baseplate had blocked every oil barrel spot (`MapService`).
+- **Fixed (2026-12-19):** front wheels shook under acceleration — heavier, bigger steering strut / knuckle (`CarKit`).
 - **Next:** 2.1 HUD polish (bible §8). Owner: send Studio screenshots of the new cars for a polish pass (they were
   built from numbers).
 

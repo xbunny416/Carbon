@@ -202,6 +202,34 @@ return {
 			end
 		end
 	end,
+	["the steering strut and knuckle are heavy and big enough to hold the motor torque (front wheels shook when they weighed 0.5)"] = function()
+		local folder = built.Models.Cars
+		for name in Config.Cars.Models do
+			local car = folder:FindFirstChild(name)
+			local radius = car:GetAttribute("WheelRadius") :: number
+			for _, wheel in car:FindFirstChild("Wheels"):GetChildren() do
+				local tire = wheel:FindFirstChild("Wheel")
+				local tireMass = tire.CustomPhysicalProperties.Density * math.pi * radius * radius * tire.Size.X
+				for _, hubName in { "Strut", "Knuckle" } do
+					local hub = wheel:FindFirstChild(hubName)
+					if hub then
+						local size = hub.Size
+						local mass = hub.CustomPhysicalProperties.Density * size.X * size.Y * size.Z
+						local label = `{name}.{wheel.Name}.{hubName}`
+						expect.truthy(mass >= tireMass * 0.6, `{label} weighs {mass}, the tire {tireMass}`)
+						expect.truthy(size.X >= radius * 0.7, `{label} is {size.X} wide, the wheel radius {radius}`)
+						expect.truthy(size.X == size.Y and size.Y == size.Z, `{label} is a cube`)
+					end
+				end
+				if wheel:FindFirstChild("Steer") then
+					expect.truthy(
+						wheel:FindFirstChild("Knuckle") ~= nil,
+						`{name}.{wheel.Name} steers through a Knuckle`
+					)
+				end
+			end
+		end
+	end,
 	["a short steering tap is a soft bump that never overshoots, and steering eases back to center"] = function()
 		local dt = 1 / 60
 		local value, peak = 0, 0

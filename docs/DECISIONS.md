@@ -369,3 +369,31 @@ an oil barrel next to you, clear all oil"). Claude's calls on how:
   gone, driver respawned) a few seconds after a server-side `Sit`; three replays of the same steps did not repeat it.
 - Not built: spawning a specific car, resetting the Spawn car cooldown, setting an exact fuel or health value,
   god mode, a speed multiplier.
+
+## Front wheel shake while driving (2026-12-19, owner: "still have drive problem in front wheel")
+
+The owner's note was short, so Claude drove the cars in Studio and measured it instead of guessing: with W held and the
+steering target at 0 (straight), the logged front-wheel steer angle (`Steer.CurrentAngle`) was far from 0.
+
+- **Measured before:** pickup 9–21° off straight on average while accelerating (peaks 44°), calm only at top speed;
+  Heavy Hauler 10–27° (peaks 52°, the hinge limit). Buggy not measured before.
+- **Cause:** `Strut` weighed 0.51 and `Knuckle` 0.36 next to a 14-mass tire (Hauler: the same cubes next to a 31-mass
+  tire), while the motors push 6–13 thousand N·studs through them. The solver could not hold such light parts under that
+  torque, so the steer hinge rang. Not the servo: torque 6,000 / 12,000 / 21,700 / 43,000 / 87,000 (the old value is
+  the whole car's mass x gravity x radius) all shook while accelerating; lowering the drive torque and giving the parts
+  weight both stopped it.
+- **Fix** (`assets/cars/CarKit.luau`): both parts get `HUB_MASS_SHARE` 0.7 of their tire's weight (pickup 9.8 each)
+  and are cubes `STRUT_SIDE` 0.9 / `KNUCKLE_SIDE` 0.8 of the wheel radius (pickup 1.7 / 1.5 studs; they are hidden and
+  collide with nothing). Tried: weight 3 each (still shook), 6 (small shake left), 10 (clean on the pickup); a lighter
+  wheel with 5-mass parts was worse; on the Hauler 31-mass parts in 0.9-stud cubes still shook, the same weight in
+  2.2-stud cubes did not — spin inertia matters, so the cubes grow with the wheel.
+- **Measured after** (real build, accelerating from a standstill, steering target 0): Rusty Pickup ≤ 0.4°,
+  Dune Buggy ≤ 0.7°, Heavy Hauler ≤ 0.5°. Turning still follows (buggy: average 1.4° off at a 22° lock, no sluggishness).
+- **Side effects the owner may notice:** the pickup weighs 296 instead of 239 (buggy 186, Hauler 594) — `CarService`
+  sets springs and motor torque from the real mass, so top speed and acceleration should feel the same (drive torque
+  rose in step: pickup 6.3k -> 7.8k). The car feels a touch heavier over bumps because more of its weight now sits in
+  the wheels (unsprung). Tell Claude if it feels wrong; the share is one number.
+- **The car that vanished (see the dev panel entry):** it happened a second time in this session's testing, while
+  driving cars with the old light hubs (the car's body part was gone, the wheels were left behind). That fits a physics
+  blow-up that flings the body out of the world, and it did not happen again in about 25 runs on the heavy hubs; not
+  proven. If a car ever disappears, tell Claude.

@@ -50,6 +50,14 @@ local SPRING_REST = 2 -- studs from a wheel center up to its spring's top attach
 local TRAVEL_UP, TRAVEL_DOWN = 0.8, 0.9 -- suspension travel (studs)
 local SMALL = 6 -- studs³: body parts smaller than this don't collide (trim, lights, mirrors)
 local TREAD_COUNT = 10
+local TIRE_DENSITY = 0.9
+-- The steering parts (Strut and the front Knuckle) hold a wheel that gets thousands of N·studs of motor torque. When
+-- they weighed ~0.5 next to a 14-mass tire the physics solver could not hold them: the front wheels shook up to
+-- 50° while accelerating (owner: "still have drive problem in front wheel", 2026-12-19) and a car could even be
+-- flung out of the world. They are hidden cubes, so they are given both weight and size (spin inertia):
+local HUB_MASS_SHARE = 0.7 -- each weighs this share of its tire (10 of 14 on the pickup; 6 left a small shake)
+local STRUT_SIDE, KNUCKLE_SIDE = 0.9, 0.8 -- side of each cube as a share of the wheel radius (the Hauler's heavy,
+-- big wheels still shook with 0.9-stud cubes of the same weight; 2.2-stud cubes cured it)
 
 local function round6(n: number): number
 	return math.floor(n * 1e6 + 0.5) / 1e6
@@ -82,6 +90,12 @@ local function hidden(part: any)
 	part.CanTouch = false
 end
 
+-- Gives the cube `part` (half its side `half`) the physical mass `mass` by setting its density.
+local function heavy(part: any, half: number, mass: number)
+	local volume = (half * 2) ^ 3
+	part.CustomPhysicalProperties = roblox.PhysicalProperties.new(mass / volume, 0.3, 0, 1, 1)
+end
+
 local function cosmetic(part: any)
 	part.Massless = true
 	part.CanCollide = false
@@ -101,22 +115,26 @@ local function wheel(spec: Spec, folder: any, chassis: any, name: string, x: num
 	B.into(folder, function()
 		B.model(name, function()
 			local F = Props.frame({ 0, 0, 0 }, 0)
+			local hubMass = TIRE_DENSITY * math.pi * r * r * spec.WheelWidth * HUB_MASS_SHARE
+			local strutHalf, knuckleHalf = r * STRUT_SIDE / 2, r * KNUCKLE_SIDE / 2
 			local strut = F.box({
 				Name = "Strut",
-				From = { x - 0.45, r - 0.45, z - 0.45 },
-				To = { x + 0.45, r + 0.45, z + 0.45 },
+				From = { x - strutHalf, r - strutHalf, z - strutHalf },
+				To = { x + strutHalf, r + strutHalf, z + strutHalf },
 				Color = "MetalDark",
 			})
 			hidden(strut)
+			heavy(strut, strutHalf, hubMass)
 			local hub = strut
 			if front then
 				hub = F.box({
 					Name = "Knuckle",
-					From = { x - 0.4, r - 0.4, z - 0.4 },
-					To = { x + 0.4, r + 0.4, z + 0.4 },
+					From = { x - knuckleHalf, r - knuckleHalf, z - knuckleHalf },
+					To = { x + knuckleHalf, r + knuckleHalf, z + knuckleHalf },
 					Color = "MetalDark",
 				})
 				hidden(hub)
+				heavy(hub, knuckleHalf, hubMass)
 			end
 
 			local model = strut.Parent
@@ -181,7 +199,7 @@ local function wheel(spec: Spec, folder: any, chassis: any, name: string, x: num
 				CastShadow = true,
 			})
 			local friction = if front then spec.FrontTireFriction else spec.RearTireFriction
-			tire.CustomPhysicalProperties = roblox.PhysicalProperties.new(0.9, friction, 0, 3, 100)
+			tire.CustomPhysicalProperties = roblox.PhysicalProperties.new(TIRE_DENSITY, friction, 0, 3, 100)
 
 			local treadRadius = r - 0.01
 			for i = 0, TREAD_COUNT - 1 do
