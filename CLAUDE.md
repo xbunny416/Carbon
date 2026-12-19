@@ -21,8 +21,8 @@ and every call made where the bible is silent — read the matching entry before
   get out / flip, weighty off-road sim-cade physics, Road/Sand/Rock surface feel, anti-roll, handbrake drift, Boost,
   brake/head/reverse lights); dynamic orbitable car camera (FOV + G-force lag + terrain/landing/crash shake); driving
   HUD (speedometer, surface/state dash, fuel gauge, stall); floating oil barrels (random, plentiful, +fuel).
-- **Next (owner, 2026-12-19):** 1.5 ramming + wrecks (bible §5.5), then more cars (a buggy and a truck beside the
-  Rusty Pickup).
+- **Built (2026-12-19):** ramming + wrecks (car health, hits from replicated velocities, wreck explosion, health bar).
+- **Next (owner, 2026-12-19):** more cars (a fast buggy and a heavy truck beside the Rusty Pickup).
 
 ## Who the owner is and how they like to work
 

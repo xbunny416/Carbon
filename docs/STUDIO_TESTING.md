@@ -117,3 +117,14 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   wheels turn a little and settle back with **no wiggle**; the steering wheel and camera look-ahead are smooth too.
   If a tap feels sluggish raise `SteerResponse` (14) in `Config.Cars.Models.RustyPickup`; if it still rings lower
   `SteerResponse` / `SteerRelease`. If it feels too many barrels lower `Config.Oil.MaxBarrels` or `NearCarShare`.
+
+- **2026-12-19:** Ramming + wrecks (PR #19). Not driven in Studio by the code side — please check:
+  (1) Spawn car, drive out of the middle (the center is safe) and crash a boosting car into a mesa: the HEALTH bar
+  drops (about 10 at full speed, 20 boosting), flashes white, turns red below 30 %. Slow bumps do nothing.
+  (2) **Test → Clients and Servers → 2 Players:** ram the other player's car at speed: the car that is hit loses more
+  than the rammer (about 70 / 30), nothing happens in the middle of the map, and a new car is safe for ~3 s.
+  (3) Keep ramming until health is 0: a blocky explosion (flash, fireball, smoke, flying shards), the car is gone,
+  the driver stands beside it, "Your car was wrecked!" shows, the wrecker sees "You wrecked <name>'s car!", and
+  Spawn car works immediately with full health.
+  If hits don't register or hurt twice, tune `Config.Damage.MinJolt` (12), `ContactDistance` (24) and `HitCooldown`
+  (0.8); if hits are too strong lower `RamFactor` / `MaxHit`.

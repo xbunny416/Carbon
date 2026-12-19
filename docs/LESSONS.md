@@ -35,6 +35,11 @@ line whenever a new one costs time.
 - **Pickup checks can skip fast cars:** a car moving more than the pickup radius between two checks can pass through
   a barrel without being seen. `fuel.spec` keeps `top speed × boost × Tick` below `PickupRadius`.
 
+- **Crash damage from replicated velocities:** cars are simulated by their drivers' clients, so the server can't use
+  Touched. A car-vs-car hit shows up as a speed change a check or two *after* the contact, and would count again as a
+  "wall crash" — a car hit blocks world damage for the cooldown (`DamageService`). Hard turns and braking also change
+  velocity, which is why a hit needs a real jolt (`Config.Damage.MinJolt`) as well as a closing speed.
+
 ## Tooling
 
 - **Cloud sessions:** Rokit can't run (api.github.com is blocked) but GitHub release downloads work —

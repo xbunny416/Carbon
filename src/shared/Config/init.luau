@@ -16,6 +16,7 @@ local Config = {
 	World = require(script.World),
 	Cars = require(script.Cars),
 	Fuel = require(script.Fuel),
+	Damage = require(script.Damage),
 	Oil = require(script.Oil),
 	Audio = require(script.Audio),
 	Animations = require(script.Animations),

@@ -133,13 +133,25 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
 - **Pickup:** drive within 11 studs of one (checked every 0.05 s, so a boosting car can't skip it): **+30 fuel** (up to a full tank) and a "+30 fuel" notice. A car with a
   full tank leaves it for someone else. Oil is fuel only — nothing to carry, sell or bank.
 
-### 5.5 Ramming and wrecks (build order 1.5)
+### 5.5 Ramming and wrecks (build order 1.5 — built 2026-12-19)
 
 - Car health 100 (starter). When two cars hit with a closing speed over 20 studs/s, the car that is hit takes
   **(speed − 20) × 1.5** damage and the rammer takes 30% of that. Hitting the world over 40 studs/s does
   **(speed − 40) × 0.5**. *(tune)* The server works this out from replicated velocities, with sanity caps.
 - **Wreck** at 0 health: explosion VFX, the car is gone; spawn a new one (Spawn car rules above).
 - **Spawn center is safe:** no damage within `CenterHalfSize`.
+- **How it works** (`Config.Damage`, `Services/DamageService`, `Shared/DamageRules`): every 0.05 s the server looks at
+  each car's velocity. Two cars within 24 studs that were closing in over 20 studs/s **and** whose speed really changed
+  (≥ 12 studs/s, so near misses and hard turns don't count) have collided; the car driving at the other faster is the
+  rammer. A car that loses over 40 studs/s in one check (and wasn't in a car hit) hit the world. Sanity caps: one hit
+  does at most **60** (a full car survives any single hit), speeds count up to 140, damage under 1 is ignored, the same
+  pair / car can only be hurt again after 0.8 s, and a new car is safe for 3 s.
+- **On a wreck:** the driver is put beside the car unhurt, everyone sees a blocky explosion (flash, fireball, smoke,
+  shards — `Assets.VFX.CarExplosion`, `Controllers/WreckController`), the car is gone, its owner is told, and may press
+  Spawn car straight away (no cooldown; the new car has at least 25 fuel and **full health**). Whoever wrecked it gets
+  "You wrecked Sam's car!". There is no repair: a fresh car is the repair.
+- **HUD:** a HEALTH bar above the key hints while driving (green, red below 30 %, flashes when hit). A `CarWreck` sound
+  slot exists in `Config.Audio` (silent until an id is set).
 
 ### 5.6 Dev panel (Studio-only)
 
@@ -167,7 +179,8 @@ coins or garage).
 2. **1.2 Starter car** — done (now spawned with the Spawn car button).
 3. **1.3 Fuel** — done (pumps removed 2026-11-23).
 4. **1.4 Floating oil + car spawn button + open center** — done 2026-11-23.
-5. **1.5 Ramming + Boost:** car health, crash damage, safe center, wrecks; Boost action.
+5. **1.5 Ramming + Boost:** car health, crash damage, safe center, wrecks; Boost action — done 2026-12-19 (Boost
+   2026-12-18, ramming + wrecks PR #19).
 6. **1.6 Dev panel** (Studio-only) for testing all of the above.
 
 **Phase 2 — polish**

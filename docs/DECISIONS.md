@@ -273,3 +273,27 @@ Done (Claude's calls on how):
   (`CarRules.steerFollow`; `SteerResponse` 14 /s builds up, `SteerRelease` 10 /s eases back, exponential so it can't
   overshoot). Cause: keyboard steering is a raw -1 / 0 / 1 step into a very fast, very strong servo.
   Not verified in Studio from the code side — see STUDIO_TESTING.md for what to check and which numbers to tune.
+
+## Ramming and wrecks (2026-12-19)
+
+Owner's choice: ramming + wrecks is the next car feature (bible §5.5 numbers, unchanged).
+
+Done (Claude's calls on how — the bible was silent):
+- **Detection from velocities**, not touch events: cars belong to their drivers' clients, so the server sees only what
+  is replicated. Collision = two cars within 24 studs that were closing over 20 studs/s AND one changed speed by ≥ 12
+  studs/s in one 0.05 s check. The speed change is what separates a hit from two cars passing close; 12 is above what
+  hard braking (2.6) or a full-grip turn (~10) does in a check. World hit = speed lost in one check (capped at the
+  speed the car had) over 40. A car-vs-car hit also blocks "world" damage for 0.8 s, because the bounce is replicated
+  a check or two later and would otherwise count as a second, wall crash.
+- **Sanity caps:** one hit ≤ `MaxHit` 60 (a full 100-health car always survives one hit; two big ones wreck it), speeds
+  count up to 140, hits under `MinDamage` 1 are ignored, `HitCooldown` 0.8 s per pair / per car vs the world,
+  `SpawnProtection` 3 s. Parked cars can be hit too (they are cars); the owner just spawns another.
+- **Wreck:** the driver survives and is put beside the car (no deaths in this game), the car is removed, the owner gets
+  a notice and the Spawn car cooldown is cleared (the car is gone, nothing to abuse). The new car has at least
+  `RespawnFuel` (25) fuel and **full health**, so spawning again is the only repair. Not a free refill of fuel, but a
+  free repair — tell me if the owner wants repairs to cost something (e.g. an oil barrel, or a longer cooldown).
+- **Explosion** built from blocky parts, tweened on the client (no particle emitters, so no default textures); the
+  flash and fireball are Neon with a real PointLight (Neon only on real lights). Sizes and times in
+  `Config.Damage.Explosion`. `Config.Audio.Sfx.CarWreck` is a slot waiting for a free Creator Store sound id.
+- Not built (not asked): smoke from a damaged car, repair pickups, assists / kill credit beyond the "You wrecked …"
+  notice, the Studio-only dev panel buttons for damage.
