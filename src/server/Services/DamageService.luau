@@ -151,6 +151,18 @@ local function step(now: number)
 	end
 end
 
+-- Dev tools (Services/DevService): takes `amount` of health off a car as if it had been hit; at 0 it is wrecked.
+function DamageService.hurt(player: Player, car: Model, amount: number)
+	hurt(player, car, amount, nil)
+end
+
+-- Dev tools: forgets what the car was doing, so a teleport (a jump in position and a stop) is not counted as a crash;
+-- the car also gets its spawn protection again.
+function DamageService.forget(car: Model)
+	tracks[car] = nil
+	lastCarHit[car] = nil
+end
+
 -- Forgets cars that are gone and old cool-down entries.
 local function prune(now: number)
 	for car in tracks do

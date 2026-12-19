@@ -52,6 +52,14 @@ local Definitions: { [string]: Definition } = {
 		Args = { Guard.keyOf(Config.Cars.Models) },
 		RateLimit = { Rate = 2, Burst = 4 },
 	},
+	-- Client -> server: a dev panel button (Studio-only: the server re-checks Config.Dev / Shared/DevRules before
+	-- doing anything). (command: a Config.Dev.Commands key, target: a zone id for Teleport)
+	DevCommand = {
+		Kind = "Event",
+		Direction = "ToServer",
+		Args = { Guard.keyOf(Config.Dev.Commands), Guard.optional(Guard.string(24)) },
+		RateLimit = { Rate = 4, Burst = 8 },
+	},
 	-- Client -> server: whether the driver is currently holding Boost or braking/reversing. (boosting, braking)
 	SetDriveState = {
 		Kind = "Event",

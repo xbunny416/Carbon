@@ -249,6 +249,7 @@ local function spawnCar(player: Player, ground: CFrame, fuel: number, id: string
 	-- The car's ride height (its chassis center above the ground when built) and a small drop.
 	local primary = car.PrimaryPart :: BasePart
 	local rideHeight = primary.Position.Y - (car:GetBoundingBox().Position.Y - car:GetExtentsSize().Y / 2)
+	car:SetAttribute("RideHeight", rideHeight + 0.3)
 	car:PivotTo(ground * CFrame.new(0, rideHeight + 0.3, 0))
 	tune(car, stats)
 	car.Parent = folder
@@ -380,6 +381,18 @@ function CarService.all(): { [Player]: Model }
 		end
 	end
 	return live
+end
+
+-- Dev tools (Services/DevService): stands a car upright on `ground` (a CFrame on the ground), at rest.
+function CarService.place(car: Model, ground: CFrame)
+	local ride = tonumber(car:GetAttribute("RideHeight")) or 4
+	car:PivotTo(ground * CFrame.new(0, ride, 0))
+	for _, part in car:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.AssemblyLinearVelocity = Vector3.zero
+			part.AssemblyAngularVelocity = Vector3.zero
+		end
+	end
 end
 
 --[[

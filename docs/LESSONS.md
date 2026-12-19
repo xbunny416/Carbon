@@ -93,6 +93,15 @@ line whenever a new one costs time.
   from `GET .../localization-table/limits`. There is no endpoint that lists a universe's tables; `delete` and the locale
   format are undocumented, so `tools/upload-localization` only adds / updates.
 
+- **A leftover Studio Baseplate silently blocked every oil barrel (2026-12-19):** the Baseplate template's part is
+  2048 x 16 x 2048 with its top at Y = 0. The map's ground is 1 stud up so it doesn't flicker (2026-11-19), but a
+  spatial query (`GetPartBoundsInRadius`) doesn't care about "buried": a barrel floats at Y = 4.5 and checks a 5-stud
+  sphere, which reaches down to -0.5 — inside the Baseplate. `OilService.findSpot` rejected every spot, so zero barrels
+  spawned (no error, no warning) in any place that still had it. Found only by counting `Workspace.Oil` in a real
+  playtest. Rule: leftover template parts must stop colliding **and** stop being found by queries (`MapService`
+  switches off `CanCollide`, `CanQuery`, `CanTouch`); whenever a clearance check "never finds room", test it in Studio
+  and look at what the query actually touches (`GetPartBoundsInRadius` result names) before changing numbers.
+
 ## Store art
 
 - Headless Chromium needs software GL (`--use-gl=angle --use-angle=swiftshader`) for three.js.
