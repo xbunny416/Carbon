@@ -45,6 +45,13 @@ local Definitions: { [string]: Definition } = {
 	FlipCar = { Kind = "Event", Direction = "ToServer", Args = {}, RateLimit = { Rate = 1, Burst = 2 } },
 	-- Client -> server: put your car on open ground beside you (replacing the old one; Config.Cars.SpawnCooldown). ()
 	SpawnCar = { Kind = "Event", Direction = "ToServer", Args = {}, RateLimit = { Rate = 1, Burst = 2 } },
+	-- Client -> server: pick which car the Spawn car button builds next (saved). (carId: a Config.Cars.Models key)
+	SelectCar = {
+		Kind = "Event",
+		Direction = "ToServer",
+		Args = { Guard.keyOf(Config.Cars.Models) },
+		RateLimit = { Rate = 2, Burst = 4 },
+	},
 	-- Client -> server: whether the driver is currently holding Boost or braking/reversing. (boosting, braking)
 	SetDriveState = {
 		Kind = "Event",

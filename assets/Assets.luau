@@ -14,6 +14,8 @@ local roblox = require("@lune/roblox")
 -- Car builders by Config.Cars.Models name (assets/cars).
 local CAR_BUILDERS: { [string]: any } = {
 	RustyPickup = require("./cars/RustyPickup"),
+	DesertBuggy = require("./cars/DesertBuggy"),
+	HeavyTruck = require("./cars/HeavyTruck"),
 }
 local OilBarrel = require("./props/OilBarrel")
 local CarExplosion = require("./vfx/CarExplosion")

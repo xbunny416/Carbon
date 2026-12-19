@@ -22,7 +22,9 @@ and every call made where the bible is silent — read the matching entry before
   brake/head/reverse lights); dynamic orbitable car camera (FOV + G-force lag + terrain/landing/crash shake); driving
   HUD (speedometer, surface/state dash, fuel gauge, stall); floating oil barrels (random, plentiful, +fuel).
 - **Built (2026-12-19):** ramming + wrecks (car health, hits from replicated velocities, wreck explosion, health bar).
-- **Next (owner, 2026-12-19):** more cars (a fast buggy and a heavy truck beside the Rusty Pickup).
+- **Built (2026-12-19):** three cars — Rusty Pickup, Dune Buggy, Heavy Hauler — picked in a Cars menu (`SelectedCar`).
+- **Next:** 1.6 dev panel, then 2.1 HUD polish (bible §8). Owner: send Studio screenshots of the new cars for a polish
+  pass (they were built from numbers).
 
 ## Who the owner is and how they like to work
 

@@ -1,7 +1,7 @@
 --!strict
 --[[
 	CarService — every player's car (bible §5.2).
-	  - SpawnCar (the Spawn car button) puts the starter car (Config.Cars.Starter, from
+	  - SpawnCar (the Spawn car button) puts the player's selected car (SelectedCar in their data; the starter until they pick; from
 	    ReplicatedStorage.Assets.Models.Cars) on clear ground beside the player, replacing their old one; at most once
 	    per Config.Cars.SpawnCooldown. The first car comes with a full tank, later ones keep the old car's fuel but at
 	    least Config.Cars.RespawnFuel (so nobody is stuck for good, but respawning isn't a free refill). Cars are
@@ -25,6 +25,8 @@ local Config = require(Shared:WaitForChild("Config"))
 local CarsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Cars"))
 local CarRules = require(Shared:WaitForChild("CarRules"))
 local Net = require(Shared:WaitForChild("Net"))
+
+local DataService = require(script.Parent:WaitForChild("DataService"))
 
 type CarStats = CarsConfig.CarStats
 
@@ -177,7 +179,7 @@ end
 	A clear spot on the ground beside the player's character for a car, facing the way they face: tries their right,
 	left, front and back. nil when there's no flat, open ground there (a mesa, a wall, another car).
 ]]
-local function placeNear(player: Player, old: Model?): CFrame?
+local function placeNear(player: Player, old: Model?, id: string): CFrame?
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not character or not root or not root:IsA("BasePart") then
@@ -200,7 +202,7 @@ local function placeNear(player: Player, old: Model?): CFrame?
 	overlap.RespectCanCollide = true -- bushes, oil barrels and markers don't block a car
 	-- Room for the starter car's real size (from its template), from 1 stud above the ground up.
 	local templates = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Models"):WaitForChild("Cars")
-	local template = templates:FindFirstChild(Config.Cars.Starter)
+	local template = templates:FindFirstChild(id)
 	local size = if template and template:IsA("Model") then template:GetExtentsSize() else Vector3.new(9, 9, 20)
 	local room = Vector3.new(size.X + 1, 7, size.Z + 1)
 	local side = Config.Cars.SpawnSide
@@ -219,13 +221,12 @@ local function placeNear(player: Player, old: Model?): CFrame?
 end
 
 -- Builds `player`'s car standing on `ground` (replacing any old one) with `fuel` in the tank.
-local function spawnCar(player: Player, ground: CFrame, fuel: number): Model?
+local function spawnCar(player: Player, ground: CFrame, fuel: number, id: string): Model?
 	local old = cars[player]
 	if old then
 		old:Destroy()
 		cars[player] = nil
 	end
-	local id = Config.Cars.Starter
 	local stats = Config.Cars.Models[id]
 	local templates = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Models"):WaitForChild("Cars")
 	local template = templates:FindFirstChild(id)
@@ -330,6 +331,16 @@ local function onFlip(player: Player)
 	end)
 end
 
+-- The car `player` picked in the Cars menu (the starter until they pick, or if their saved pick no longer exists).
+local function selectedId(player: Player): string
+	local data = DataService.get(player)
+	local id = data and data.SelectedCar
+	if id and Config.Cars.Models[id] then
+		return id
+	end
+	return Config.Cars.Starter
+end
+
 local function onSpawn(player: Player)
 	local humanoid = humanoidOf(player)
 	if not humanoid or humanoid.SeatPart ~= nil then
@@ -342,12 +353,13 @@ local function onSpawn(player: Player)
 		return
 	end
 	local old = CarService.get(player)
-	local spot = placeNear(player, old)
+	local id = selectedId(player)
+	local spot = placeNear(player, old, id)
 	if not spot then
 		Net.fireClient("Notify", player, "Car.NoRoom")
 		return
 	end
-	local stats = Config.Cars.Models[Config.Cars.Starter]
+	local stats = Config.Cars.Models[id]
 	local fuel = stats.Tank
 	if spawnedBefore[player] then
 		local oldFuel = if old then tonumber(old:GetAttribute("Fuel")) or 0 else 0
@@ -355,7 +367,7 @@ local function onSpawn(player: Player)
 	end
 	lastSpawn[player] = now
 	spawnedBefore[player] = true
-	spawnCar(player, spot, fuel)
+	spawnCar(player, spot, fuel, id)
 end
 
 -- Every player's car that still exists.
@@ -428,6 +440,17 @@ function CarService.Init(_self: any)
 	end)
 	Net.onServerEvent("FlipCar", onFlip)
 	Net.onServerEvent("SpawnCar", onSpawn)
+	Net.onServerEvent("SelectCar", function(player: Player, id: string)
+		if Config.Cars.Models[id] == nil then
+			return
+		end
+		local saved = DataService.update(player, "SelectedCar", function(data)
+			data.SelectedCar = id
+		end)
+		if saved then
+			Net.fireClient("Notify", player, "Car.Selected", { { Key = `Car.{id}` } })
+		end
+	end)
 	Net.onServerEvent("SetDriveState", function(player: Player, boosting: boolean, braking: boolean)
 		local car = CarService.get(player)
 		if not car or not CarService.isDriving(player) then

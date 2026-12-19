@@ -77,6 +77,16 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
   welded on, a VehicleSeat, 4 wheels on sliding struts with springs, motor hinges on all 4 wheels (4-wheel drive) and
   servo steering on the front two. The driver's client owns the car's physics and runs the motors; the server owns
   fuel and health, and owns a parked car (its motors hold it like a parking brake).
+- **Three cars** (owner, 2026-12-19: "more cars"), picked in the **Cars** menu (left-edge button, saved as
+  `SelectedCar`) and built by the Spawn car button — a new pick applies the next time you spawn:
+  | Car | Top speed | Health | Tank | Character |
+  | --- | --- | --- | --- | --- |
+  | **Rusty Pickup** (starter) | 62 | 100 | 100 | the all-rounder |
+  | **Dune Buggy** (`DesertBuggy`) | 74 | 70 | 70 | light, quick, twitchy, best on sand; open wheels and a roll cage |
+  | **Heavy Hauler** (`HeavyTruck`) | 50 | 160 | 140 | slow and tough, strong pull off the line, heavy in sand; flatbed |
+  Each is `Config.Cars.Models.<Name>` (same stats, one builder in `assets/cars/` on the shared `CarKit` + `CarParts`).
+  Fuel burn, damage, boost and the camera work the same for all; everything below describes the Rusty Pickup unless
+  it says otherwise.
 - Driving (`Config.Cars.Models.RustyPickup`, weighty off-road sim-cade): top speed 62 (on packed dirt roads; ~55 in
   loose sand), reverse 22, acceleration 26 (with 1.25× low-end launch torque), braking 52, coasting 5 (1.5× rolling
   drag in sand, 0.8× on roads); front wheels turn 42° standing still, 24° at top speed (280°/s); springs sag 0.65

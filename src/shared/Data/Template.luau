@@ -25,6 +25,7 @@ export type PlayerData = {
 	XP: number, -- XP into the current level
 	Stats: Stats,
 	Settings: Settings,
+	SelectedCar: string, -- the Config.Cars.Models key the Spawn car button builds (picked in the Cars menu)
 	PurchaseIds: { string }, -- recent developer-product purchases already granted
 }
 
@@ -36,6 +37,7 @@ local Template: PlayerData = {
 	XP = 0,
 	Stats = { SessionsPlayed = 0 },
 	Settings = table.clone(Config.Data.DefaultSettings),
+	SelectedCar = Config.Cars.Starter,
 	PurchaseIds = {},
 }
 

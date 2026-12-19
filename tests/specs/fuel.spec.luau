@@ -47,8 +47,12 @@ return {
 			end
 		end
 		expect.truthy(fuel.LowFraction < 1, "LowFraction")
-		expect.truthy(oil.FuelPerBarrel <= tank, "a barrel never more than a whole tank")
-		expect.truthy(Config.Cars.RespawnFuel < tank, "spawning again is no full refill")
+		for id, car in Config.Cars.Models do
+			expect.truthy(oil.FuelPerBarrel <= car.Tank, `a barrel is never more than a whole {id} tank`)
+			expect.truthy(Config.Cars.RespawnFuel < car.Tank, `spawning {id} again is no full refill`)
+			local boostStep = car.TopSpeed * car.BoostSpeedMultiplier * oil.Tick
+			expect.truthy(boostStep <= oil.PickupRadius, `a boosting {id} can't skip a barrel between two checks`)
+		end
 		local map = Config.World.Map
 		expect.truthy(oil.CenterClear >= map.CenterHalfSize, "barrels stay out of the spawn center")
 		expect.truthy(oil.EdgeMargin < map.Size / 2 - oil.CenterClear, "there is room for barrels")
@@ -56,9 +60,6 @@ return {
 		expect.truthy(oil.NearCarShare <= 1, "a share is at most 1")
 		expect.truthy(oil.InitialBarrels <= oil.MaxBarrels, "the first fill fits on the map")
 		expect.truthy(oil.SpawnBurst <= oil.MaxBarrels, "a round fits on the map")
-		local starter = Config.Cars.Models[Config.Cars.Starter]
-		local boostStep = starter.TopSpeed * starter.BoostSpeedMultiplier * oil.Tick
-		expect.truthy(boostStep <= oil.PickupRadius, "a boosting car can't skip a barrel between two checks")
 	end,
 	["a spawn round adds up to the burst and stops at the maximum"] = function()
 		expect.equal(FuelRules.spawnCount(10, 60, 3), 3, "a normal round")

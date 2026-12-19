@@ -297,3 +297,24 @@ Done (Claude's calls on how — the bible was silent):
   `Config.Damage.Explosion`. `Config.Audio.Sfx.CarWreck` is a slot waiting for a free Creator Store sound id.
 - Not built (not asked): smoke from a damaged car, repair pickups, assists / kill credit beyond the "You wrecked …"
   notice, the Studio-only dev panel buttons for damage.
+
+## More cars (2026-12-19)
+
+Owner's choice: "more cars" — a fast buggy and a heavy truck beside the Rusty Pickup.
+
+Done (Claude's calls on how):
+- **Roster:** Dune Buggy = light, quick, fragile, best on sand (74 speed, 70 health, 70 fuel, wide steering, less rear
+  grip); Heavy Hauler = slow, tough, big tank, strong pull off the line, heavy in sand (50 speed, 160 health, 140
+  fuel, 1.6x launch torque). Every number is in `Config.Cars.Models` and tuned by feel on paper only — they have not
+  been driven in Studio. Names: "Dune Buggy", "Heavy Hauler" (`Car.*` strings).
+- **Free to pick, no unlocks** (no coin system): the Cars menu lists them, the choice is saved in player data
+  (`SelectedCar`, filled in automatically for existing players) and the Spawn car button builds it. Picking does not
+  swap the car you already have; it applies the next spawn (the 15 s cooldown stays). A saved id that no longer
+  exists falls back to the starter.
+- **Same rules for all cars:** the fuel / oil rules, damage caps and boost-skip guard are checked against every car in
+  the specs (a barrel is never more than a whole tank, a single hit never wrecks a full car, a boosting car can't skip
+  a barrel). A bigger-tank car keeps `RespawnFuel` 25 minimum; a smaller one is capped at its own tank.
+- **Looks:** blocky-parts style on the shared `CarKit` (wheels, suspension, steering joint) with `CarParts` helpers for
+  the lights and exhaust the controller looks for by name. Head room above the seat matches the pickup (4.4 studs).
+  Built from numbers only — **not seen in Studio**: expect to send screenshots for a polish pass.
+- Not built: car unlocks / prices, a preview of the model in the menu, a second seat, per-car engine sounds.

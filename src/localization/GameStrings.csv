@@ -44,3 +44,12 @@ Hud.State.Stalled,STALLED,Badge on the driving dash when out of fuel,
 Hud.Health,HEALTH,Label on the car health bar while driving,
 Damage.Wrecked,Your car was wrecked! Press Spawn car for a new one.,Notice when your car health reaches zero,
 Damage.YouWrecked,You wrecked {1}'s car!,Notice when you wreck another player's car,You wrecked Sam's car!
+Menu.Cars,Cars,Menu button that opens the car picker,
+Car.MenuTitle,Choose your car,Title of the Cars menu,
+Car.Stats,{1} MPH - {2} health - {3} fuel,Short stats line under a car in the Cars menu,62 MPH - 100 health - 100 fuel
+Car.Selected,Next car: {1}. Press Spawn car.,Notice after picking a car in the Cars menu,Next car: Dune Buggy. Press Spawn car.
+Car.DesertBuggy,Dune Buggy,Name of the light fast buggy,
+Car.HeavyTruck,Heavy Hauler,Name of the slow tough truck,
+Car.RustyPickup.Blurb,The all-rounder. Easy to drive with a fair tank.,One-line description of the Rusty Pickup in the Cars menu,
+Car.DesertBuggy.Blurb,Light and fast and great on sand. Small tank and easy to wreck.,One-line description of the Dune Buggy in the Cars menu,
+Car.HeavyTruck.Blurb,Slow and tough with a huge tank. Hard to turn and to stop.,One-line description of the Heavy Hauler in the Cars menu,
