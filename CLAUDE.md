@@ -20,8 +20,9 @@ and every call made where the bible is silent — read the matching entry before
 - **Built (CarOff):** desert map with an open sand center and spawn pads; Rusty Pickup (Spawn car button, drive /
   get out / flip, weighty off-road sim-cade physics, Road/Sand/Rock surface feel, anti-roll, handbrake drift, Boost,
   brake/head/reverse lights); dynamic orbitable car camera (FOV + G-force lag + terrain/landing/crash shake); driving
-  HUD (speedometer, surface/state dash, fuel gauge, stall); floating oil barrels (random, rare, +fuel).
-- **Next:** 1.5 ramming + wrecks (bible §5.5).
+  HUD (speedometer, surface/state dash, fuel gauge, stall); floating oil barrels (random, plentiful, +fuel).
+- **Next (owner, 2026-12-19):** 1.5 ramming + wrecks (bible §5.5), then more cars (a buggy and a truck beside the
+  Rusty Pickup).
 
 ## Who the owner is and how they like to work
 
@@ -64,7 +65,7 @@ says otherwise.)
 - **No town** (2026-11-23): the motel, gas station, garage and the rest were deleted; the center is plain sand
   with spawn pads, no walls. Don't bring buildings back to the center.
 - **No coin system** (2026-11-23): no currency, no selling, no shop / garage purchases. **Oil is fuel only** and
-  barrels are rare, random and floating (no fixed oil spots). **Refuel only from oil** (no pumps).
+  barrels are random and floating, and plentiful since 2026-12-19 (no fixed oil spots). **Refuel only from oil** (no pumps).
 - **Cars spawn from the Spawn car button** next to the player (2026-11-23), never automatically.
 - **No signs and no jump ramps** in the desert (2026-11-23).
 - **No loading screen at all** (2026-11-23): `src/first/LoadingScreen.client.luau` only hides Roblox's default one;

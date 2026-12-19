@@ -488,6 +488,7 @@ local function drive(car: Model, dt: number)
 	local fuel = tonumber(car:GetAttribute("Fuel")) or 0
 	local throttle = if stalled then 0 else seat.ThrottleFloat
 	local steerInput = seat.SteerFloat
+	smoothedSteer = CarRules.steerFollow(smoothedSteer, steerInput, stats.SteerResponse, stats.SteerRelease, dt)
 
 	local handbrake = not stalled and InputController.isDown("Handbrake")
 	local boosting = not stalled and fuel > 0 and throttle > 0.1 and not handbrake and InputController.isDown("Boost")
@@ -504,7 +505,6 @@ local function drive(car: Model, dt: number)
 
 	local rig = cacheRig(car)
 	if rig.SteeringMotor and rig.BaseSteeringC0 then
-		smoothedSteer += (steerInput - smoothedSteer) * math.min(1, dt * 14)
 		rig.SteeringMotor.C0 = rig.BaseSteeringC0 * CFrame.Angles(math.rad(smoothedSteer * 95), 0, 0)
 	end
 
@@ -516,7 +516,7 @@ local function drive(car: Model, dt: number)
 	local hbAttr = car:GetAttribute("HandbrakeTorque")
 	local handbrakeTorque = if type(hbAttr) == "number" then hbAttr else driveTorque
 
-	local angle = CarRules.steerAngle(steerInput, forward, stats)
+	local angle = CarRules.steerAngle(smoothedSteer, forward, stats)
 	local base = car:GetAttribute("WheelBase")
 	for _, wheel in wheels:GetChildren() do
 		local motor = wheel:FindFirstChild("Motor")
@@ -579,7 +579,7 @@ local function drive(car: Model, dt: number)
 	telemetry.ForwardSpeed = forward
 	telemetry.LateralSpeed = lateral
 	telemetry.TopSpeed = stats.TopSpeed
-	telemetry.Steer = steerInput
+	telemetry.Steer = smoothedSteer
 	telemetry.Throttle = throttle
 	telemetry.Grounded = sample.Grounded
 	telemetry.Surface = sample.Surface

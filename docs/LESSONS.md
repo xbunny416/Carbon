@@ -28,6 +28,13 @@ line whenever a new one costs time.
   rules (time-based position), not the server part.
 - **Rojo:** restart `rojo serve` after adding a file to `default.project.json`, or the new model never syncs.
 
+- **Raw key steering wiggles a servo:** a keyboard gives steering as -1 / 0 / 1, so a short tap sent the fast steering
+  servo (280°/s, huge torque) from 0 to full lock and back within a few frames, and the front wheels rang for a
+  moment (owner, 2026-12-19: "front wheel always wiggle when short click turn"). Smooth the input before the servo
+  and the turn assist (`CarRules.steerFollow`: exponential, builds at `SteerResponse`, eases back at `SteerRelease`).
+- **Pickup checks can skip fast cars:** a car moving more than the pickup radius between two checks can pass through
+  a barrel without being seen. `fuel.spec` keeps `top speed × boost × Tick` below `PickupRadius`.
+
 ## Tooling
 
 - **Cloud sessions:** Rokit can't run (api.github.com is blocked) but GitHub release downloads work —

@@ -250,3 +250,26 @@ Done (Claude's calls on how):
 
 - **Shipped 2026-12-19 (PR #17):** the steering column is welded after its model exists (the hub and spokes had no weld,
   so they would have dropped off the car). `cars.spec` already checks that every car part is welded.
+
+## More fuel, steering tap fix, what comes next (2026-12-19)
+
+Owner's choices:
+- "Make fuel spawn more" — this replaces the 2026-11-23 "rare" oil. Still random and floating, no fixed spots.
+- "Front wheel always wiggle when short click turn" (a playtest bug, see LESSONS.md).
+- Next car work, in this order: **ramming + wrecks** (bible §5.5), then **more cars** (a fast buggy and a heavy truck
+  beside the Rusty Pickup). Also asked: "improve the entire car 100 times more" — taken as these two plus the fixes.
+
+Done (Claude's calls on how):
+- `Config.Oil`: `MaxBarrels` 18 → 60, `SpawnEvery` 8 → 2 s with `SpawnBurst` 3 (the old rate needed 2.4 minutes just to
+  reach 18), `InitialBarrels` 45 put out at server start a few per frame (`WarmupPerFrame` 4, gives up after a bounded
+  number of frames if there is no ground), `Lifetime` unchanged (240 s).
+- Half of new barrels (`NearCarShare` 0.5) go in a ring 120–450 studs (`NearMin` / `NearMax`) around a random car, so
+  fuel is always within reach on a 2048-stud map; the other half stay anywhere. Set `NearCarShare` to a tiny number
+  (it must stay above 0 for the spec) to make them all random again. Uniform by area (`FuelRules.ringOffset`).
+- `PickupRadius` 8 → 11 and `Tick` 0.1 → 0.05 s: a boosting car moves ~8 studs per old tick and could pass through a
+  barrel unseen. `fuel.spec` now fails if top speed × boost × `Tick` exceeds `PickupRadius`.
+- `FuelPerBarrel` (30) and `BurnPerStud` are unchanged: "more fuel" was read as more barrels, not a bigger refill.
+- Steering input is smoothed on the driver's client before it reaches the servo, the turn assist and the camera
+  (`CarRules.steerFollow`; `SteerResponse` 14 /s builds up, `SteerRelease` 10 /s eases back, exponential so it can't
+  overshoot). Cause: keyboard steering is a raw -1 / 0 / 1 step into a very fast, very strong servo.
+  Not verified in Studio from the code side — see STUDIO_TESTING.md for what to check and which numbers to tune.

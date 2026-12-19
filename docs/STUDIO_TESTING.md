@@ -109,3 +109,11 @@ feature; after each playtest, a dated line with the owner's notes and what was f
 - **2026-12-19:** The 2026-12-18 car overhaul above was never shipped and was red (a steering-wheel weld bug, two type
   errors, formatting). Fixed and merged as #17. **Check:** the steering wheel (hub + spokes) sits in the cab and turns
   with A / D; nothing floats or drops off the car when it spawns.
+
+- **2026-12-19:** More oil + tap-turn fix (PR #18). **Check:** (1) press Play: about 45 barrels are out within a second
+  or two and there is always one in view within a short drive; after you spawn a car, new ones keep appearing 120–450
+  studs around it; the Output / server stays smooth during the first fill. (2) Drive through a barrel while boosting
+  past it at an angle: it is always picked up. (3) Tap A or D for a very short click at low and high speed: the front
+  wheels turn a little and settle back with **no wiggle**; the steering wheel and camera look-ahead are smooth too.
+  If a tap feels sluggish raise `SteerResponse` (14) in `Config.Cars.Models.RustyPickup`; if it still rings lower
+  `SteerResponse` / `SteerRelease`. If it feels too many barrels lower `Config.Oil.MaxBarrels` or `NearCarShare`.

@@ -70,6 +70,18 @@ function CarRules.steerAngle(steer: number, speed: number, stats: CarStats): num
 end
 
 --[[
+	The steering input the wheels actually follow: `current` moved toward `target` (-1..1, the keys / stick) over `dt`
+	seconds. It builds up at `response` per second and eases back to center at `release` (counter-steering builds
+	up). It is exponential, so it never overshoots: the raw keyboard input jumps 0 -> 1 -> 0 on a short tap, and
+	feeding that step straight to the fast steering servo made the front wheels wiggle.
+]]
+function CarRules.steerFollow(current: number, target: number, response: number, release: number, dt: number): number
+	local building = math.abs(target) > math.abs(current) or current * target < 0
+	local rate = if building then response else release
+	return current + (target - current) * (1 - math.exp(-rate * dt))
+end
+
+--[[
 	How fast one wheel should spin in a turn, as a share of the car's speed (an "electronic differential"): in a turn
 	every wheel circles the same center, so the inner ones roll a shorter path. Forcing all four to the same speed
 	makes them fight the turn (hard to steer, and stuck at low speed). `angle` is the front wheels' angle (degrees,

@@ -52,6 +52,37 @@ return {
 		local map = Config.World.Map
 		expect.truthy(oil.CenterClear >= map.CenterHalfSize, "barrels stay out of the spawn center")
 		expect.truthy(oil.EdgeMargin < map.Size / 2 - oil.CenterClear, "there is room for barrels")
+		expect.truthy(oil.NearMin < oil.NearMax, "the near-car ring has a width")
+		expect.truthy(oil.NearCarShare <= 1, "a share is at most 1")
+		expect.truthy(oil.InitialBarrels <= oil.MaxBarrels, "the first fill fits on the map")
+		expect.truthy(oil.SpawnBurst <= oil.MaxBarrels, "a round fits on the map")
+		local starter = Config.Cars.Models[Config.Cars.Starter]
+		local boostStep = starter.TopSpeed * starter.BoostSpeedMultiplier * oil.Tick
+		expect.truthy(boostStep <= oil.PickupRadius, "a boosting car can't skip a barrel between two checks")
+	end,
+	["a spawn round adds up to the burst and stops at the maximum"] = function()
+		expect.equal(FuelRules.spawnCount(10, 60, 3), 3, "a normal round")
+		expect.equal(FuelRules.spawnCount(59, 60, 3), 1, "only what fits")
+		expect.equal(FuelRules.spawnCount(60, 60, 3), 0, "full map")
+		expect.equal(FuelRules.spawnCount(75, 60, 3), 0, "never negative")
+	end,
+	["ring spots stay inside the ring, all the way around, evenly by area"] = function()
+		local min, max = oil.NearMin, oil.NearMax
+		local dx, dz = FuelRules.ringOffset(min, max, 0, 0)
+		near(dx, min, "inner edge, angle 0")
+		near(dz, 0, "inner edge, angle 0 (z)")
+		dx, dz = FuelRules.ringOffset(min, max, 0.25, 1)
+		near(dx, 0, "outer edge, quarter turn (x)")
+		near(dz, max, "outer edge, quarter turn (z)")
+		for i = 0, 20 do
+			for j = 0, 20 do
+				local x, z = FuelRules.ringOffset(min, max, i / 20, j / 20)
+				local distance = math.sqrt(x * x + z * z)
+				expect.truthy(distance >= min - 1e-6 and distance <= max + 1e-6, `inside the ring ({i},{j})`)
+			end
+		end
+		local middle = FuelRules.ringOffset(min, max, 0, 0.5)
+		near(middle, math.sqrt((min * min + max * max) / 2), "half the area lies inside this radius")
 	end,
 	["the oil barrel asset floats: anchored, no collisions, with a glow"] = function()
 		local barrel = Assets.build().Models:FindFirstChild("OilBarrel")
