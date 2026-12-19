@@ -1,10 +1,13 @@
 --!strict
 --[[
 	OilService — the oil barrels (bible §5.4; numbers in Config.Oil). They are the game's only fuel.
-	  - Every SpawnEvery seconds, while fewer than MaxBarrels are out, one barrel (cloned from
-	    ReplicatedStorage.Assets.Models.OilBarrel) appears floating HoverHeight above a random spot of open desert
-	    ground: away from the spawn center and the edge cliffs, never inside rocks, cacti or a mesa (a random spot
-	    each time — there are no fixed oil spots). Untouched barrels vanish after Lifetime seconds.
+	  - When the server starts, InitialBarrels are put out a few per frame (WarmupPerFrame), so the desert is never
+	    empty and the first frames don't freeze. After that, every SpawnEvery seconds up to SpawnBurst barrels (cloned
+	    from ReplicatedStorage.Assets.Models.OilBarrel) are added while fewer than MaxBarrels are out.
+	  - Each barrel floats HoverHeight above a random spot of open desert ground: away from the spawn center and the
+	    edge cliffs, never inside rocks, cacti or a mesa. NearCarShare of them are placed in a ring (NearMin to NearMax
+	    studs) around a random car, so fuel is always within reach; the rest are anywhere. There are no fixed oil spots.
+	    Untouched barrels vanish after Lifetime seconds.
 	  - Every Tick, a car within PickupRadius of a barrel whose tank isn't full takes it: FuelPerBarrel fuel, a
 	    "+fuel" notice for its owner, and a stalled car starts again (FuelService).
 	Barrels live in Workspace.Oil, tagged "OilBarrel", anchored; the BaseCFrame attribute is where they float
@@ -24,6 +27,7 @@ local CarService = require(script.Parent:WaitForChild("CarService"))
 local OilService = {}
 
 local ATTEMPTS = 40 -- random spots tried per barrel before giving up until the next turn
+local WARMUP_RETRIES = 5 -- the first fill may take this many times longer than needed before it gives up
 
 local folder: Folder
 local random = Random.new()
@@ -34,8 +38,9 @@ local function groundModel(): Instance?
 	return desert and desert:FindFirstChild("Ground")
 end
 
--- A random open spot of desert ground, as the CFrame a barrel floats at (nil if none was found this time).
-local function findSpot(): CFrame?
+-- A random open spot of desert ground, as the CFrame a barrel floats at (nil if none was found this time). With
+-- `around`, the spot is in the ring Config.Oil.NearMin..NearMax studs from that position instead of anywhere.
+local function findSpot(around: Vector3?): CFrame?
 	local ground = groundModel()
 	if not ground then
 		return nil
@@ -51,8 +56,19 @@ local function findSpot(): CFrame?
 	overlap.FilterDescendantsInstances = { ground, folder }
 	overlap.RespectCanCollide = true
 	for _ = 1, ATTEMPTS do
-		local x, z = random:NextNumber(-reach, reach), random:NextNumber(-reach, reach)
-		if math.max(math.abs(x), math.abs(z)) >= Config.Oil.CenterClear then
+		local x: number, z: number
+		if around then
+			local dx, dz =
+				FuelRules.ringOffset(Config.Oil.NearMin, Config.Oil.NearMax, random:NextNumber(), random:NextNumber())
+			x, z = around.X - origin.X + dx, around.Z - origin.Z + dz
+		else
+			x, z = random:NextNumber(-reach, reach), random:NextNumber(-reach, reach)
+		end
+		if
+			math.abs(x) <= reach
+			and math.abs(z) <= reach
+			and math.max(math.abs(x), math.abs(z)) >= Config.Oil.CenterClear
+		then
 			local hit = workspace:Raycast(origin + Vector3.new(x, 300, z), Vector3.new(0, -400, 0), down)
 			if hit then
 				local at = hit.Position + Vector3.new(0, Config.Oil.HoverHeight, 0)
@@ -67,10 +83,29 @@ local function findSpot(): CFrame?
 	return nil
 end
 
-local function spawnBarrel()
+-- Where a car is right now, for every spawned car (the ring spots are placed around one of these).
+local function carPositions(): { Vector3 }
+	local list: { Vector3 } = {}
+	for _, car in CarService.all() do
+		local chassis = car.PrimaryPart
+		if chassis then
+			table.insert(list, chassis.Position)
+		end
+	end
+	return list
+end
+
+local function spawnBarrel(cars: { Vector3 })
 	local template = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Models"):FindFirstChild("OilBarrel")
-	local spot = findSpot()
-	if not template or not template:IsA("Model") or not spot then
+	if not template or not template:IsA("Model") then
+		return
+	end
+	local around: Vector3? = nil
+	if #cars > 0 and random:NextNumber() < Config.Oil.NearCarShare then
+		around = cars[random:NextInteger(1, #cars)]
+	end
+	local spot = findSpot(around)
+	if not spot then
 		return
 	end
 	local barrel = template:Clone()
@@ -84,6 +119,14 @@ end
 local function remove(barrel: Model)
 	barrels[barrel] = nil
 	barrel:Destroy()
+end
+
+local function count(): number
+	local total = 0
+	for _ in barrels do
+		total += 1
+	end
+	return total
 end
 
 local function pickups()
@@ -108,6 +151,20 @@ local function pickups()
 	end
 end
 
+-- Takes away barrels that are gone or too old, and returns how many are left.
+local function prune(): number
+	local now = os.clock()
+	local left = 0
+	for barrel, born in barrels do
+		if barrel.Parent == nil or now - born > Config.Oil.Lifetime then
+			remove(barrel)
+		else
+			left += 1
+		end
+	end
+	return left
+end
+
 function OilService.Init(_self: any)
 	local existing = workspace:FindFirstChild("Oil")
 	if existing and existing:IsA("Folder") then
@@ -124,28 +181,38 @@ function OilService.Init(_self: any)
 end
 
 function OilService.Start(_self: any)
-	local sinceSpawn = Config.Oil.SpawnEvery
+	local sinceSpawn = 0
 	local sinceTick = 0
+	local warmingUp = true
+	-- If spots can't be found (no ground yet), the first fill gives up and the normal rounds take over.
+	local warmupFrames = math.ceil(Config.Oil.InitialBarrels / Config.Oil.WarmupPerFrame) * WARMUP_RETRIES
 	RunService.Heartbeat:Connect(function(dt: number)
-		sinceSpawn += dt
 		sinceTick += dt
 		if sinceTick >= Config.Oil.Tick then
 			sinceTick = 0
 			pickups()
 		end
+		if warmingUp then
+			-- The first fill: a few barrels per frame until InitialBarrels are out.
+			warmupFrames -= 1
+			local cars = carPositions()
+			for _ = 1, Config.Oil.WarmupPerFrame do
+				if count() >= Config.Oil.InitialBarrels then
+					break
+				end
+				spawnBarrel(cars)
+			end
+			if count() >= Config.Oil.InitialBarrels or warmupFrames <= 0 then
+				warmingUp = false
+			end
+			return
+		end
+		sinceSpawn += dt
 		if sinceSpawn >= Config.Oil.SpawnEvery then
 			sinceSpawn = 0
-			local now = os.clock()
-			local count = 0
-			for barrel, born in barrels do
-				if barrel.Parent == nil or now - born > Config.Oil.Lifetime then
-					remove(barrel)
-				else
-					count += 1
-				end
-			end
-			if count < Config.Oil.MaxBarrels then
-				spawnBarrel()
+			local cars = carPositions()
+			for _ = 1, FuelRules.spawnCount(prune(), Config.Oil.MaxBarrels, Config.Oil.SpawnBurst) do
+				spawnBarrel(cars)
 			end
 		end
 	end)

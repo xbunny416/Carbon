@@ -14,6 +14,8 @@ export type CarStats = {
 	SteerAngle: number, -- front wheel angle at a standstill...
 	SteerAngleAtTopSpeed: number, -- ...shrinking to this at top speed, so fast turns don't roll the car
 	SteerSpeed: number, -- how fast the front wheels turn (degrees/s)
+	SteerResponse: number, -- how fast the steering input builds up from the keys / stick (per second; lower = softer)
+	SteerRelease: number, -- how fast it returns to center when you let go (per second); a tap is a soft bump, no wiggle
 	Sag: number, -- studs the springs sink under the car's weight
 	DampingRatio: number, -- 0 = bouncy, 1 = no bounce
 	-- Arcade driving helpers (run by the driver's client while driving; Shared/CarRules):
@@ -92,6 +94,8 @@ local Cars: CarsConfig = {
 			SteerAngle = 42,
 			SteerAngleAtTopSpeed = 24,
 			SteerSpeed = 280,
+			SteerResponse = 14,
+			SteerRelease = 10,
 			Sag = 0.65,
 			DampingRatio = 0.45,
 			Grip = 3.8,

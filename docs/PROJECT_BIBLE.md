@@ -7,7 +7,7 @@ playtests. Sections with *TBD* are still open — ask before building them.
 
 ## 1. Pitch
 
-- **One line:** Spawn your car in the middle of a huge desert, hunt the rare floating oil barrels that keep your tank
+- **One line:** Spawn your car in the middle of a huge desert, hunt the floating oil barrels that keep your tank
   alive, and ram rival cars out of the way before you run dry.
 - **Genre:** car survival / scavenging in an open desert. Oil is the only fuel; there is no money.
 - **Players per server:** 12 (`Config.World.MaxPlayers`), all PvP, everyone in the same open map.
@@ -19,7 +19,7 @@ playtests. Sections with *TBD* are still open — ask before building them.
 - **First 10 seconds:** spawn on a sand pad in the open center, press **Spawn car**, hop in, drive out.
 - **Minute to minute:** drive the desert → spot a glowing barrel floating over the sand → drive through it for fuel
   → watch the fuel gauge, because driving burns it → beat other cars to the next barrel, or ram them.
-- **The tension:** barrels are rare and appear at random places, so you have to keep moving and choose: chase a far
+- **The tension:** barrels appear at random places and a tank burns fast, so you have to keep moving and choose: chase a far
   barrel on a low tank, or stay near where they tend to be found. Running dry stalls your car; spawning it again
   gives only a little fuel and has a cooldown.
 - **Long term:** *TBD* (owner, 2026-11-23: no coins; progression to be decided).
@@ -123,12 +123,14 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
 
 ### 5.4 Oil barrels (`Config.Oil`, `Services/OilService`)
 
-- **Rare and random** (owner, 2026-11-23): at most 18 on the map; a new one every 8 s while there are fewer, each at a
+- **Plenty, and random** (owner: "rarely random" 2026-11-23, then "make fuel spawn more" 2026-12-19): up to **60** on the
+  map, **45** out when the server starts, then up to 3 more every 2 s while there are fewer. Half of the new ones
+  appear 120–450 studs from a random car (so fuel is never far away), the rest anywhere; each at a
   random spot of open desert ground (not in the center, not by the cliffs, never inside rocks or under a mesa) —
   there are no fixed oil spots. An untouched barrel disappears after 4 minutes, so they keep moving around.
 - **Floating:** each hovers 3.5 studs above the sand, bobbing and turning (client-side), with a warm glow — a dark
   steel drum with orange bands (`assets/props/OilBarrel.luau`).
-- **Pickup:** drive within 8 studs of one: **+30 fuel** (up to a full tank) and a "+30 fuel" notice. A car with a
+- **Pickup:** drive within 11 studs of one (checked every 0.05 s, so a boosting car can't skip it): **+30 fuel** (up to a full tank) and a "+30 fuel" notice. A car with a
   full tank leaves it for someone else. Oil is fuel only — nothing to carry, sell or bank.
 
 ### 5.5 Ramming and wrecks (build order 1.5)

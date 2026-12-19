@@ -202,6 +202,24 @@ return {
 			end
 		end
 	end,
+	["a short steering tap is a soft bump that never overshoots, and steering eases back to center"] = function()
+		local dt = 1 / 60
+		local value, peak = 0, 0
+		for frame = 1, 90 do
+			local held = frame <= 6 -- a 0.1 s tap
+			local before = value
+			value = CarRules.steerFollow(value, if held then 1 else 0, stats.SteerResponse, stats.SteerRelease, dt)
+			peak = math.max(peak, value)
+			expect.truthy(value >= 0 and value <= 1, "never past the key")
+			expect.truthy(if held then value >= before else value <= before, "rises while held, falls after")
+		end
+		expect.truthy(peak > 0.4 and peak < 1, `a tap still turns the car (peak {peak})`)
+		expect.truthy(value < 0.02, "back to center")
+		local flip = CarRules.steerFollow(0.5, -1, stats.SteerResponse, stats.SteerRelease, dt)
+		near(flip, 0.5 - 1.5 * (1 - math.exp(-stats.SteerResponse * dt)), "counter-steering builds up fast")
+		local let = CarRules.steerFollow(0.8, 0, stats.SteerResponse, stats.SteerRelease, dt)
+		near(let, 0.8 - 0.8 * (1 - math.exp(-stats.SteerRelease * dt)), "letting go uses the release rate")
+	end,
 	["surfaces classify Road, Rock and Sand and scale speed, grip and drag"] = function()
 		expect.equal(CarRules.surfaceFromHit("Ground", "Road"), "Road")
 		expect.equal(CarRules.surfaceFromHit("Plastic", "RingRoad"), "Road")
