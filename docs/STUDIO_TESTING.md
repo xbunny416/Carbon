@@ -84,6 +84,16 @@ feature; after each playtest, a dated line with the owner's notes and what was f
 - Checked in Studio by Claude (2026-12-19, one player): every button, a teleport to each zone with and without a
   driver, the wreck and the 4-hit Damage wreck, no-car notice, pause / resume oil.
 
+## Front wheels (fixed 2026-12-19)
+
+- Drive each car (Cars menu, Spawn car) and floor W on open sand: the front wheels stay **straight** the whole way, from
+  a standstill through the push to top speed — no flapping, no shimmy, no jumping at the launch. Steer left and right
+  and tap A / D: the wheels follow smoothly and settle back straight.
+- All three cars are heavier than before (pickup 296, buggy 186, Hauler 594); speed and pull should feel the same.
+- If a wheel looks crooked at a standstill or the car feels different, tell Claude which car and what you did.
+- How it was measured (for Claude, in Studio): log `Wheels.FL.Steer.CurrentAngle` against `TargetAngle` per speed bin
+  while holding W (see LESSONS.md); every car must stay under about 1° with the target at 0.
+
 ## Playtests
 
 - **2026-11-19 (owner):** 1. front of the car glitches (flickers), 2. hard to turn and sometimes stuck, 3. cab a
@@ -167,3 +177,9 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   within a second or two and the Output line about the Baseplate is still there (harmless). Use the Dev panel as above.
   One thing not explained: in the first test run a car vanished a few seconds after a server-side `Sit`; three
   replays didn't repeat it. If a car ever disappears while you sit in it, tell Claude what you did just before.
+
+- **2026-12-19 (owner):** "still have drive problem in front wheel". Measured in Studio: the front wheels shook 9–21°
+  (peaks 44–52°) while accelerating because the steering parts were far too light (cause in DECISIONS.md / LESSONS.md).
+  Fixed in `CarKit` (PR #23); all three cars now stay within 0.7° of straight. **Check:** the Front wheels section above.
+  If a different wheel problem is meant (a wheel that sticks, the wrong turn direction, looks bent), tell Claude exactly
+  what you see and when.

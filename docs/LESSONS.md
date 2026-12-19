@@ -102,6 +102,19 @@ line whenever a new one costs time.
   switches off `CanCollide`, `CanQuery`, `CanTouch`); whenever a clearance check "never finds room", test it in Studio
   and look at what the query actually touches (`GetPartBoundsInRadius` result names) before changing numbers.
 
+- **A hinge between a feather-light part and a strong motor shakes (2026-12-19):** `Strut` (0.5) and `Knuckle` (0.4)
+  held a 14-mass tire that the motor pushed with thousands of N·studs. The steer hinge's real angle jumped 9–50° around
+  its 0° target while accelerating (calm at top speed), which looked like "the front wheels wiggle / drive problem in
+  the front wheel" for weeks; tuning the servo (torque 6k–87k) changed nothing, and a car's body once got flung out of
+  the world. Constraint parts that carry a motor need real weight **and spin inertia** (a bigger cube of the same weight
+  fixed the heavy truck): `CarKit` sizes them from the wheel. Find this kind of bug by logging `CurrentAngle` against
+  `TargetAngle` per speed bin while driving, not by looking at it; and always change one thing per test run (the first
+  runs here were confounded by the car's speed and showed the wrong "fix").
+- **Studio MCP driving tests:** `VehicleSeat.Throttle` can't be set from a script (the controller resets it every
+  frame); press keys with `user_keyboard_input` (a wait is at most 10 s) while a `Heartbeat` logger in `execute_luau`
+  records into a Workspace attribute, then read it back. Pick a start heading with a ray scan first: a rock 240 studs out
+  ended two runs. Re-position a car with `PivotTo` on the server and zero its velocities.
+
 ## Store art
 
 - Headless Chromium needs software GL (`--use-gl=angle --use-angle=swiftshader`) for three.js.
