@@ -27,7 +27,9 @@ return {
 			expect.truthy(type(value) == "number" and value > 0, `Explosion.{key}`)
 		end
 		expect.truthy(damage.RammerShare < 1, "the rammer takes less than the car it hits")
-		expect.truthy(damage.MaxHit < starter.Health, "a single hit can't wreck a full car")
+		for id, car in Config.Cars.Models do
+			expect.truthy(damage.MaxHit < car.Health, `a single hit can't wreck a full {id}`)
+		end
 		expect.truthy(damage.LowFraction < 1, "LowFraction")
 		expect.truthy(damage.Explosion.ShardMin < damage.Explosion.ShardMax, "shards fly a range")
 		expect.truthy(starter.Health > 0, "the starter car has health")

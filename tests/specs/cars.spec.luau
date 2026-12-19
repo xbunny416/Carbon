@@ -220,6 +220,51 @@ return {
 		local let = CarRules.steerFollow(0.8, 0, stats.SteerResponse, stats.SteerRelease, dt)
 		near(let, 0.8 - 0.8 * (1 - math.exp(-stats.SteerRelease * dt)), "letting go uses the release rate")
 	end,
+	["every car is listed once in the Cars menu, and the pickup, buggy and truck have different jobs"] = function()
+		local listed: { [string]: boolean } = {}
+		for _, id in Config.Cars.Order do
+			expect.truthy(Config.Cars.Models[id] ~= nil, `{id} in Order is a real car`)
+			expect.equal(listed[id], nil, `{id} is listed twice`)
+			listed[id] = true
+		end
+		for id in Config.Cars.Models do
+			expect.truthy(listed[id], `{id} is in Config.Cars.Order`)
+		end
+		local pickup, buggy, truck =
+			Config.Cars.Models.RustyPickup, Config.Cars.Models.DesertBuggy, Config.Cars.Models.HeavyTruck
+		expect.truthy(
+			buggy.TopSpeed > pickup.TopSpeed and pickup.TopSpeed > truck.TopSpeed,
+			"buggy fastest, truck slowest"
+		)
+		expect.truthy(truck.Health > pickup.Health and pickup.Health > buggy.Health, "truck toughest, buggy weakest")
+		expect.truthy(truck.Tank > pickup.Tank and pickup.Tank > buggy.Tank, "truck has the biggest tank")
+		expect.truthy(buggy.SandSpeedScale > truck.SandSpeedScale, "the buggy copes with sand better")
+	end,
+	["every car has the working lights, exhaust flame and steering wheel the controller looks for"] = function()
+		for name in Config.Cars.Models do
+			local car = built.Models.Cars:FindFirstChild(name)
+			local found: { [string]: boolean } = {}
+			for _, part in car:GetDescendants() do
+				if part.Name == "Headlight" and part:FindFirstChildOfClass("SpotLight") then
+					found.Head = true
+				elseif part.Name == "TailLight" and part:FindFirstChildOfClass("PointLight") then
+					found.Tail = true
+				elseif part.Name == "ReverseLight" then
+					found.Reverse = true
+				elseif part.Name == "ExhaustFlame" then
+					found.Flame = true
+				end
+			end
+			for _, kind in { "Head", "Tail", "Reverse", "Flame" } do
+				expect.truthy(found[kind], `{name} has a {kind} light / flame`)
+			end
+			expect.truthy(car:FindFirstChild("SteeringMotor", true) ~= nil, `{name} steering wheel joint`)
+		end
+	end,
+	["new players start with the starter car picked"] = function()
+		local DataTemplate = Roblox.require(Shared.Data.Template)
+		expect.equal(DataTemplate.Template.SelectedCar, Config.Cars.Starter)
+	end,
 	["surfaces classify Road, Rock and Sand and scale speed, grip and drag"] = function()
 		expect.equal(CarRules.surfaceFromHit("Ground", "Road"), "Road")
 		expect.equal(CarRules.surfaceFromHit("Plastic", "RingRoad"), "Road")

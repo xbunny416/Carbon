@@ -27,6 +27,12 @@ local function walk(dir: string, out: { string })
 end
 
 return {
+	["every car has a name and a menu description"] = function()
+		for id in Config.Cars.Models do
+			expect.truthy(keys[`Car.{id}`] ~= nil, `Car.{id}`)
+			expect.truthy(keys[`Car.{id}.Blurb`] ~= nil, `Car.{id}.Blurb`)
+		end
+	end,
 	["header is Key,Source,Context,Example"] = function()
 		expect.equal(table.concat(rows[1], ","), "Key,Source,Context,Example")
 	end,

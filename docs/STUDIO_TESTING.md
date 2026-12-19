@@ -128,3 +128,12 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   Spawn car works immediately with full health.
   If hits don't register or hurt twice, tune `Config.Damage.MinJolt` (12), `ContactDistance` (24) and `HitCooldown`
   (0.8); if hits are too strong lower `RamFactor` / `MaxHit`.
+
+- **2026-12-19:** More cars (PR #20) — built from numbers, not yet seen in Studio, so please look carefully:
+  (1) Open the **Cars** menu (left button, or M): three rows with name, one line and speed / health / fuel; the picked
+  one is highlighted; a notice says "Next car: …". Pick the Dune Buggy, press **Spawn car** (15 s cooldown): it appears
+  beside you and is fast and twitchy; the Heavy Hauler is slow, steady and big (its stats should feel clearly different).
+  (2) **Look:** wheels and suspension move, nothing floats or falls off, the steering wheel turns, head / tail / reverse
+  lights and the boost flame work, you don't clip the roof or cage, the Drive prompt shows by the driver's door.
+  (3) A big truck needs room: spawning may say "No room" next to a mesa (move to open sand).
+  (4) Health / fuel bars follow the car (buggy 70 / 70, truck 160 / 140). Tuning: `Config.Cars.Models.<Name>`.
