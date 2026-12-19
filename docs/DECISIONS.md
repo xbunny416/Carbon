@@ -211,3 +211,42 @@ Done (Claude's calls on how):
   `NoCollide` folder per wheel). Wheels still collide with the ground, rocks and other cars. Spec'd.
 - Other things that stop the car on purpose: an empty tank (stall, "Out of fuel" notice) and being upside down
   (Flip).
+
+## Full car physical experience, camera, HUD & Boost (2026-12-18)
+
+Owner's choices:
+- **Scope:** Full driving feel + dynamic camera + speedometer HUD + Boost (before ramming/wrecks).
+- **Driving personality:** Weighty Off-Road Sim-cade — stronger body roll, real momentum and sand drag where braking
+  and surface choice matter.
+- **Camera:** Dynamic chase + orbitable — speed FOV, turn look-ahead, and bump/landing shake while still letting you
+  freely orbit with mouse or stick.
+
+Done (Claude's calls on how):
+- Physics runs on `RunService.PreSimulation` instead of `Heartbeat` (eliminates the 1-frame force/steer delay) and
+  casts 4 per-wheel ground rays (`CarController.sampleWheels`) instead of one center ray: grip, downforce and turn
+  assist scale by `groundedCount / 4`, and left/right travel drives an anti-roll sway bar (`CarRules.antiRollTorque`).
+- Surface physics (`CarRules.surfaceFromHit` / `surfaceStats`): packed dirt roads (`Road`, `Rut`, `RingRoad`, `Ground`
+  material) give 1.0× speed and 1.15× grip with low rolling drag (0.8×); loose desert `Sand` drops speed to 0.88×,
+  grip to 0.82× and raises coasting drag to 1.5×; `Rock` sits in between.
+- `RustyPickup` tuned for weighty off-road sim-cade: deeper `Sag` (0.65), softer `DampingRatio` (0.45), lower `Grip`
+  (3.8 / 1.05 g) and `LowEndTorque` (1.25×) launch pull.
+- Handbrake (`Space` / `ButtonA` / touch `Drift`): cuts lateral grip (`0.28×`), locks rear wheel motors (`0.6×` brake
+  torque) and boosts turn-in (`1.45×`).
+- Boost (`LeftShift` / `ButtonX` / touch `Boost`): +35% speed, +45% torque, 3× fuel burn (`Config.Fuel.BoostBurnMultiplier`).
+  Shift Lock moved to `RightShift` only so `LeftShift` stays dedicated to Boost (`input.spec` enforces no overlap).
+- Client sends `SetDriveState(boosting, braking)` only when state changes; server validates driving + fuel > 0, burns
+  3× fuel in `FuelService`, and replicates `Boosting` / `Braking` attributes so all players see brake/reverse/head lights.
+- `CarCameraController` keeps `CameraType = Custom` (full orbit), adds speed/boost FOV (`70° → 84° → 92°`), `CameraOffset`
+  look-ahead and G-force lag, and zero-drift additive terrain rumble + landing/crash shake (`CameraShake` setting).
+- `FuelController` upgraded with a `Dash` panel above the fuel gauge (MPH speedometer, surface tag, `BOOST`/`DRIFT`/`STALLED`
+  badge).
+- **Car model & articulated mechanical overhaul (2026-12-18):** Owner asked for a much more realistic car model and
+  everything about the car itself to be dramatically better. Rebuilt `CarKit` and `RustyPickup` inside the blocky-parts
+  style: sculpted open wheel wells + 3-piece flares, 37" treaded off-road tires (`Tread1..10`) on deep-dish 6-spoke
+  rims with brake rotors/calipers, visible coil `SpringConstraint`s + shocks + control arms, rear diff + driveshaft +
+  skid plate + bull bar + roof light bar + rock sliders, detailed cab interior with a live `Motor6D` rotating steering
+  wheel, `SpotLight` headlights, `PointLight` tail/reverse lights, `ExhaustFlame` boost glow, and suspension-mounted
+  rear tire `SkidTrail`s. `cars.spec` updated to accept `Motor6D` as a joint alongside `WeldConstraint`.
+
+- **Shipped 2026-12-19 (PR #17):** the steering column is welded after its model exists (the hub and spokes had no weld,
+  so they would have dropped off the car). `cars.spec` already checks that every car part is welded.

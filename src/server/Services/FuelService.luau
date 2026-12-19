@@ -41,9 +41,14 @@ local function update(player: Player, car: Model, dt: number)
 	local before = fuel
 
 	if not stalled and CarService.isDriving(player) then
+		local id = car:GetAttribute("CarId")
+		local stats = if type(id) == "string" then Config.Cars.Models[id] else nil
+		local boosting = car:GetAttribute("Boosting") == true
+		local speedScale = if boosting and stats then stats.BoostSpeedMultiplier else 1
+		local burnScale = if boosting then Config.Fuel.BoostBurnMultiplier else 1
 		local moved = Vector3.new(position.X - previous.X, 0, position.Z - previous.Z).Magnitude
-		local counted = FuelRules.countedDistance(moved, dt, Config.Fuel.MaxCountedSpeed)
-		fuel = FuelRules.burn(fuel, counted, Config.Fuel.BurnPerStud)
+		local counted = FuelRules.countedDistance(moved, dt, Config.Fuel.MaxCountedSpeed * speedScale)
+		fuel = FuelRules.burn(fuel, counted, Config.Fuel.BurnPerStud * burnScale)
 	end
 	if fuel <= 0 and not stalled then
 		CarService.setStalled(player, car, true)

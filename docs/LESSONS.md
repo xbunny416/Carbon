@@ -63,6 +63,15 @@ line whenever a new one costs time.
   playtests. CarKit puts a NoCollisionConstraint between every wheel and the car's own solid parts
   (`cars.spec` checks it).
 
+- **Asset builders: a model isn't there yet inside its own callback:** `swModel = B.model("X", function() ... end)`
+  assigns `swModel` only after the callback returns, so `weld(swModel, ...)` inside it got `nil`, made welds with no
+  parent, and the steering wheel's hub and spokes were never attached (they would have dropped off the car).
+  `cars.spec` ("all welded") caught it. Collect the parts in the callback and weld them after the model exists.
+- **Luau strict quirks that cost a CI round (2026-12-19):** `local a, b = f()` where `f` returns a union of string
+  literals (`DriveMode`) can be widened to `string` and then fail a typed `return` — annotate the locals
+  (`local a: number, b: DriveMode = f()`). A local that is `nil` after an early `return` (`local x = cache[k]; if x
+  then return x end`) stays `nil` after `x = {...}` — build the value in a new typed local instead.
+
 ## Store art
 
 - Headless Chromium needs software GL (`--use-gl=angle --use-angle=swiftshader`) for three.js.

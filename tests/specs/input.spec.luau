@@ -50,7 +50,10 @@ return {
 		expect.equal(lookup.R[1], "Flip")
 		expect.equal(lookup.ButtonY[1], "Flip")
 		expect.equal(lookup.E[1], "Interact")
-		expect.equal(lookup.Space, nil)
+		expect.equal(lookup.LeftShift[1], "Boost")
+		expect.equal(lookup.ButtonX[1], "Boost")
+		expect.equal(lookup.Space[1], "Handbrake")
+		expect.equal(lookup.ButtonA[1], "Handbrake")
 	end,
 	["an action held by two inputs begins once and ends with the last release"] = function()
 		local tracker = ActionMap.newTracker()
