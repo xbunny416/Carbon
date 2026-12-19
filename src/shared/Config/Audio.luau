@@ -20,6 +20,7 @@ local Audio: AudioConfig = {
 	Sfx = {
 		Click = { Id = 0, Volume = 0.5 },
 		OilPickup = { Id = 0, Volume = 0.6 },
+		CarWreck = { Id = 0, Volume = 0.9 }, -- played by WreckController where a car explodes
 		LevelUp = { Id = 0, Volume = 0.7 },
 	},
 	Pitch = { Min = 0.9, Max = 1.1 },

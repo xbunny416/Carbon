@@ -15,6 +15,7 @@
 	  - Every car carries its tank in the Fuel / FuelMax attributes and Stalled (FuelService burns it, OilService
 	    refills it from oil barrels).
 	    A stalled car belongs to the server, so its driver's client can't run the motors.
+	  - Every car also has Health / HealthMax (Services/DamageService hurts it; at 0 CarService.wreck removes it).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -238,6 +239,9 @@ local function spawnCar(player: Player, ground: CFrame, fuel: number): Model?
 	car:SetAttribute("Fuel", math.min(fuel, stats.Tank))
 	car:SetAttribute("FuelMax", stats.Tank)
 	car:SetAttribute("Stalled", false)
+	car:SetAttribute("Health", stats.Health)
+	car:SetAttribute("HealthMax", stats.Health)
+	car:SetAttribute("Wrecked", false)
 	car:SetAttribute("Boosting", false)
 	car:SetAttribute("Braking", false)
 	car:AddTag("Car")
@@ -385,6 +389,25 @@ function CarService.setStalled(player: Player, car: Model, stalled: boolean)
 			end
 		end
 	end
+end
+
+--[[
+	Wrecks a car (its Health reached 0, Services/DamageService; bible §5.5): the driver, if seated, is put down beside
+	it unhurt, every client gets the explosion (CarWrecked, where it was), the car is removed, and its owner may spawn
+	a new one right away (no cooldown: it is gone) — with at least Config.Cars.RespawnFuel in the tank.
+]]
+function CarService.wreck(player: Player, car: Model)
+	if car:GetAttribute("Wrecked") == true then
+		return
+	end
+	car:SetAttribute("Wrecked", true)
+	local chassis = car.PrimaryPart
+	local position = if chassis then chassis.Position else Vector3.zero
+	exitDriver(player, car)
+	Net.fireAll("CarWrecked", position)
+	Net.fireClient("Notify", player, "Damage.Wrecked")
+	lastSpawn[player] = nil
+	car:Destroy()
 end
 
 function CarService.Init(_self: any)

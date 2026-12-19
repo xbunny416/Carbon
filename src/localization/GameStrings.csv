@@ -41,3 +41,6 @@ Hud.Surface.Air,AIRBORNE,Surface tag on the dash when all wheels are off the gro
 Hud.State.Boost,BOOST,Badge on the driving dash while boosting,
 Hud.State.Drift,DRIFT,Badge on the driving dash while holding handbrake,
 Hud.State.Stalled,STALLED,Badge on the driving dash when out of fuel,
+Hud.Health,HEALTH,Label on the car health bar while driving,
+Damage.Wrecked,Your car was wrecked! Press Spawn car for a new one.,Notice when your car health reaches zero,
+Damage.YouWrecked,You wrecked {1}'s car!,Notice when you wreck another player's car,You wrecked Sam's car!
