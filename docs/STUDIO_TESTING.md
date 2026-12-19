@@ -137,3 +137,9 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   lights and the boost flame work, you don't clip the roof or cage, the Drive prompt shows by the driver's door.
   (3) A big truck needs room: spawning may say "No room" next to a mesa (move to open sand).
   (4) Health / fuel bars follow the car (buggy 70 / 70, truck 160 / 140). Tuning: `Config.Cars.Models.<Name>`.
+
+- **2026-12-19:** Automatic localization upload (PR #21). **Check:** `lune run tools/upload-localization -- --dry-run`
+  prints the string count. After adding the two secrets (docs/LAUNCH.md), run **Actions → Upload localization → Run
+  workflow** once and open the game's localization table in the Creator Dashboard: the new keys (Hud.Health, Damage.*,
+  Car.*, Menu.Cars) and their English text are there, with no duplicates of old rows. If it duplicates or rejects
+  rows, tell me the message the run printed.

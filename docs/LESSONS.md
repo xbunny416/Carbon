@@ -84,6 +84,15 @@ line whenever a new one costs time.
   (`local a: number, b: DriveMode = f()`). A local that is `nil` after an early `return` (`local x = cache[k]; if x
   then return x end`) stays `nil` after `x = {...}` — build the value in a new typed local instead.
 
+- **Lune 0.11 JSON and HTTP:** JSON is `serde.encode("json", v)` / `serde.decode("json", s)` from `@lune/serde` —
+  `net.jsonEncode` / `net.jsonDecode` are gone (the first dry run died with "attempt to call a nil value"). Always
+  run a new tool once (`--dry-run`, or against a fake `net.serve` server) before trusting it. `ServeHandle:stop()` is a
+  method (colon).
+- **Roblox localization API (Open Cloud, Experimental):** table PATCH needs the `legacy-universe:manage` scope, takes
+  `entries[{ identifier{key,context,source}, metadata{example}, translations[] }]`, and the limit per request is read
+  from `GET .../localization-table/limits`. There is no endpoint that lists a universe's tables; `delete` and the locale
+  format are undocumented, so `tools/upload-localization` only adds / updates.
+
 ## Store art
 
 - Headless Chromium needs software GL (`--use-gl=angle --use-angle=swiftshader`) for three.js.
