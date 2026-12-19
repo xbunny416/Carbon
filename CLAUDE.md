@@ -18,8 +18,10 @@ and every call made where the bible is silent — read the matching entry before
   player data (ProfileStore), localization, analytics, settings, policy checks, UI Kit, menu, input (keyboard /
   gamepad / touch), notices, map + asset generators, launch check, store-art renderer.
 - **Built (CarOff):** desert map with an open sand center and spawn pads; Rusty Pickup (Spawn car button, drive /
-  get out / flip); fuel (gauge, stall); floating oil barrels (random, rare, +fuel).
-- **Next:** 1.5 ramming + boost (bible §5.5).
+  get out / flip, weighty off-road sim-cade physics, Road/Sand/Rock surface feel, anti-roll, handbrake drift, Boost,
+  brake/head/reverse lights); dynamic orbitable car camera (FOV + G-force lag + terrain/landing/crash shake); driving
+  HUD (speedometer, surface/state dash, fuel gauge, stall); floating oil barrels (random, rare, +fuel).
+- **Next:** 1.5 ramming + wrecks (bible §5.5).
 
 ## Who the owner is and how they like to work
 

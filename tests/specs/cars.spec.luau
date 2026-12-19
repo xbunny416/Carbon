@@ -187,7 +187,7 @@ return {
 			expect.equal(steering, 2, `{name} front wheels steer`)
 			local welded: { [any]: boolean } = {}
 			for _, w in car:GetDescendants() do
-				if w.ClassName == "WeldConstraint" then
+				if w.ClassName == "WeldConstraint" or w.ClassName == "Motor6D" then
 					welded[w.Part1] = true
 				end
 			end
@@ -201,5 +201,46 @@ return {
 				end
 			end
 		end
+	end,
+	["surfaces classify Road, Rock and Sand and scale speed, grip and drag"] = function()
+		expect.equal(CarRules.surfaceFromHit("Ground", "Road"), "Road")
+		expect.equal(CarRules.surfaceFromHit("Plastic", "RingRoad"), "Road")
+		expect.equal(CarRules.surfaceFromHit("Sandstone", "Mesa"), "Rock")
+		expect.equal(CarRules.surfaceFromHit("Sand", "Scrublands"), "Sand")
+		local road = CarRules.surfaceStats("Road", stats)
+		local sand = CarRules.surfaceStats("Sand", stats)
+		expect.truthy(road.SpeedScale > sand.SpeedScale, "roads faster than sand")
+		expect.truthy(road.GripScale > sand.GripScale, "roads grip better than sand")
+		expect.truthy(sand.CoastScale > road.CoastScale, "sand drags more when coasting")
+	end,
+	["boost raises forward drive target and low-end torque tapers with speed"] = function()
+		local normalSpeed, mode = CarRules.driveTarget(1, 20, stats, 1, false)
+		local boostSpeed, boostMode = CarRules.driveTarget(1, 20, stats, 1, true)
+		expect.equal(mode, "Drive")
+		expect.equal(boostMode, "Drive")
+		near(boostSpeed, normalSpeed * stats.BoostSpeedMultiplier, "boost target speed")
+		local low = CarRules.engineTorqueFactor(0, stats.TopSpeed, stats.LowEndTorque)
+		local top = CarRules.engineTorqueFactor(stats.TopSpeed, stats.TopSpeed, stats.LowEndTorque)
+		near(low, stats.LowEndTorque, "full launch torque at standstill")
+		near(top, 1, "tapers to 1 at top speed")
+	end,
+	["anti-roll torque opposes compression difference and FOV grows with speed and boost"] = function()
+		expect.truthy(CarRules.antiRollTorque(0.8, 0.2, stats.AntiRoll, 300, 196.2) > 0, "lifts compressed left")
+		expect.equal(CarRules.antiRollTorque(0.5, 0.5, stats.AntiRoll, 300, 196.2), 0, "level when even")
+		local cam = Config.Cars.Camera
+		local idleFov = CarRules.targetFov(cam.BaseFov, cam.MaxSpeedFov, cam.BoostFov, 0, stats.TopSpeed, false)
+		local topFov =
+			CarRules.targetFov(cam.BaseFov, cam.MaxSpeedFov, cam.BoostFov, stats.TopSpeed, stats.TopSpeed, false)
+		local boostFov = CarRules.targetFov(
+			cam.BaseFov,
+			cam.MaxSpeedFov,
+			cam.BoostFov,
+			stats.TopSpeed * stats.BoostSpeedMultiplier,
+			stats.TopSpeed,
+			true
+		)
+		near(idleFov, cam.BaseFov, "base FOV at rest")
+		near(topFov, cam.MaxSpeedFov, "max speed FOV")
+		near(boostFov, cam.BoostFov, "boost FOV")
 	end,
 }

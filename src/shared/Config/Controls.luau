@@ -33,15 +33,19 @@ type ControlsConfig = {
 local Controls: ControlsConfig = {
 	-- Every action the game listens for. Each one needs a keyboard and a gamepad binding. Driving itself uses
 	-- Roblox's vehicle controls (W A S D / arrows, gamepad triggers + left stick, touch thumbstick).
-	Actions = { "SpawnCar", "Flip", "Interact", "Menu" },
+	Actions = { "SpawnCar", "Boost", "Handbrake", "Flip", "Interact", "Menu" },
 	Keyboard = {
 		SpawnCar = { "C" }, -- put your car beside you (also the Spawn car button on screen)
+		Boost = { "LeftShift" }, -- hold while driving for extra speed and torque (burns 3x fuel)
+		Handbrake = { "Space" }, -- hold while driving to kick the rear out and drift
 		Flip = { "R" }, -- turn an upside-down car back over
 		Interact = { "E" }, -- walk-up prompts; gets you out of your car while driving
 		Menu = { "M" },
 	},
 	Gamepad = {
 		SpawnCar = { "DPadDown" },
+		Boost = { "ButtonX" },
+		Handbrake = { "ButtonA" },
 		Flip = { "ButtonY" },
 		Interact = { "ButtonB" },
 		-- Not Select / Start: Roblox keeps those for its own menu and UI navigation.
@@ -53,11 +57,13 @@ local Controls: ControlsConfig = {
 		MaxButtonSize = 104, -- ...capped in pixels so tablet buttons stay thumb-sized
 		Gap = 0.15, -- minimum space between buttons, in base button sizes
 		-- Bottom-right arc around Roblox's jump button. Settings > Button Layout picks one by name. CarController
-		-- shows Interact (labelled Get out) only while you drive and Flip only while your car is upside down.
+		-- shows Interact (Get out), Boost and Handbrake (Drift) only while driving and Flip when upside down.
 		Layouts = {
 			Default = {
 				{ Action = "Interact", Angle = 180, Distance = 0.2, Scale = 1.15 },
 				{ Action = "Flip", Angle = 95, Distance = 0.25, Scale = 1 },
+				{ Action = "Boost", Angle = 137, Distance = 1.65, Scale = 1.15 },
+				{ Action = "Handbrake", Angle = 175, Distance = 1.65, Scale = 1 },
 			},
 		},
 	},
@@ -67,7 +73,7 @@ local Controls: ControlsConfig = {
 		MinZoom = 8,
 		MaxZoom = 30,
 		ShiftLockAllowed = true,
-		ShiftLockKeys = { "LeftShift", "RightShift" },
+		ShiftLockKeys = { "RightShift" },
 	},
 }
 

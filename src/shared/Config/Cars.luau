@@ -26,8 +26,41 @@ export type CarStats = {
 	AirLevel: number, -- how strongly the car levels itself in the air (per second²; 0 = off)
 	FrontTireFriction: number, -- tire grip; less at the rear than the front makes the car turn in easily
 	RearTireFriction: number,
+	-- Weighty off-road, surface, handbrake and boost tuning (all positive numbers; cars.spec checks every field):
+	AntiRoll: number, -- sway-bar roll resistance from left/right wheel travel difference
+	LowEndTorque: number, -- launch torque multiplier at standstill, tapering to 1 at TopSpeed
+	BoostSpeedMultiplier: number, -- top speed multiplier while boosting
+	BoostTorqueMultiplier: number, -- acceleration torque multiplier while boosting
+	HandbrakeGripScale: number, -- lateral grip scale while holding Handbrake (lets the rear kick out)
+	HandbrakeTurnBoost: number, -- yaw turn-in multiplier while holding Handbrake
+	HandbrakeBrakeScale: number, -- rear braking torque share while holding Handbrake
+	RoadSpeedScale: number, -- surface top-speed multiplier on packed dirt roads
+	RoadGripScale: number, -- surface lateral grip multiplier on packed dirt roads
+	RoadCoastScale: number, -- surface rolling drag multiplier on packed dirt roads
+	SandSpeedScale: number, -- surface top-speed multiplier on loose desert sand
+	SandGripScale: number, -- surface lateral grip multiplier on loose desert sand
+	SandCoastScale: number, -- surface rolling drag multiplier on loose desert sand
+	RockSpeedScale: number, -- surface top-speed multiplier on rock / mesas
+	RockGripScale: number, -- surface lateral grip multiplier on rock / mesas
+	RockCoastScale: number, -- surface rolling drag multiplier on rock / mesas
+	LandingJoltThreshold: number, -- downward landing speed (studs/s) that triggers suspension camera thud
 	Tank: number,
 	Health: number,
+}
+
+export type CameraConfig = {
+	BaseFov: number,
+	MaxSpeedFov: number,
+	BoostFov: number,
+	FovLerp: number,
+	OrbitGraceSeconds: number,
+	LookAhead: number,
+	GForceLag: number,
+	TerrainShake: number,
+	LandingShake: number,
+	CrashShake: number,
+	ShakeDecay: number,
+	SpeedDisplayScale: number,
 }
 
 type CarsConfig = {
@@ -44,31 +77,49 @@ type CarsConfig = {
 	SpawnSide: number,
 	ExitSide: number,
 	EnterRange: number,
+	Camera: CameraConfig,
 }
 
 local Cars: CarsConfig = {
 	Starter = "RustyPickup",
 	Models = {
 		RustyPickup = {
-			TopSpeed = 60,
+			TopSpeed = 62,
 			ReverseSpeed = 22,
-			Acceleration = 28,
-			Braking = 60,
-			Coasting = 6,
-			SteerAngle = 45,
-			SteerAngleAtTopSpeed = 26,
-			SteerSpeed = 320,
-			Sag = 0.5,
-			DampingRatio = 0.55,
-			Grip = 5,
-			GripLimit = 1.2,
-			Downforce = 0.6,
-			TurnResponse = 10,
-			TurnBoost = 1.35,
-			TurnLimit = 18,
-			AirLevel = 6,
+			Acceleration = 26,
+			Braking = 52,
+			Coasting = 5,
+			SteerAngle = 42,
+			SteerAngleAtTopSpeed = 24,
+			SteerSpeed = 280,
+			Sag = 0.65,
+			DampingRatio = 0.45,
+			Grip = 3.8,
+			GripLimit = 1.05,
+			Downforce = 0.55,
+			TurnResponse = 8.5,
+			TurnBoost = 1.25,
+			TurnLimit = 15,
+			AirLevel = 4.5,
 			FrontTireFriction = 1.4,
 			RearTireFriction = 0.9,
+			AntiRoll = 0.55,
+			LowEndTorque = 1.25,
+			BoostSpeedMultiplier = 1.35,
+			BoostTorqueMultiplier = 1.45,
+			HandbrakeGripScale = 0.28,
+			HandbrakeTurnBoost = 1.45,
+			HandbrakeBrakeScale = 0.6,
+			RoadSpeedScale = 1.0,
+			RoadGripScale = 1.15,
+			RoadCoastScale = 0.8,
+			SandSpeedScale = 0.88,
+			SandGripScale = 0.82,
+			SandCoastScale = 1.5,
+			RockSpeedScale = 0.94,
+			RockGripScale = 0.95,
+			RockCoastScale = 1.1,
+			LandingJoltThreshold = 14,
 			Tank = 100,
 			Health = 100,
 		},
@@ -86,6 +137,20 @@ local Cars: CarsConfig = {
 	SpawnSide = 9, -- studs beside you where a spawned car appears
 	ExitSide = 5, -- studs to the car's left where the driver lands when getting out
 	EnterRange = 16, -- studs: the server's limit for the Drive prompt (a bit more than the prompt's own range)
+	Camera = {
+		BaseFov = 70,
+		MaxSpeedFov = 84,
+		BoostFov = 92,
+		FovLerp = 6,
+		OrbitGraceSeconds = 1.1,
+		LookAhead = 2.6,
+		GForceLag = 0.75,
+		TerrainShake = 0.2,
+		LandingShake = 0.65,
+		CrashShake = 0.85,
+		ShakeDecay = 5.5,
+		SpeedDisplayScale = 1.1, -- studs/s -> MPH display scale
+	},
 }
 
 return Cars

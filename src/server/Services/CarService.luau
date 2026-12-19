@@ -95,7 +95,9 @@ local function tune(car: Model, stats: CarStats)
 		return CarRules.wheelTorque(mass, acceleration, wheelRadius, WHEELS, Config.Cars.MotorMargin)
 	end
 	car:SetAttribute("DriveTorque", torque(stats.Acceleration))
+	car:SetAttribute("BoostTorque", torque(stats.Acceleration * stats.BoostTorqueMultiplier))
 	car:SetAttribute("BrakeTorque", torque(stats.Braking))
+	car:SetAttribute("HandbrakeTorque", torque(stats.Braking * stats.HandbrakeBrakeScale))
 	car:SetAttribute("CoastTorque", torque(stats.Coasting))
 	car:SetAttribute("Mass", mass)
 	for _, instance in car:GetDescendants() do
@@ -104,6 +106,7 @@ local function tune(car: Model, stats: CarStats)
 			instance.FreeLength = (if type(rest) == "number" then rest else 2) + stats.Sag
 			instance.Stiffness = stiffness
 			instance.Damping = damping
+			instance.Color = BrickColor.new("Dark stone grey")
 		elseif instance:IsA("HingeConstraint") and instance.Name == "Motor" then
 			instance.AngularVelocity = 0
 			instance.MotorMaxTorque = torque(stats.Braking)
@@ -235,6 +238,8 @@ local function spawnCar(player: Player, ground: CFrame, fuel: number): Model?
 	car:SetAttribute("Fuel", math.min(fuel, stats.Tank))
 	car:SetAttribute("FuelMax", stats.Tank)
 	car:SetAttribute("Stalled", false)
+	car:SetAttribute("Boosting", false)
+	car:SetAttribute("Braking", false)
 	car:AddTag("Car")
 	-- The car's ride height (its chassis center above the ground when built) and a small drop.
 	local primary = car.PrimaryPart :: BasePart
@@ -257,6 +262,10 @@ local function spawnCar(player: Player, ground: CFrame, fuel: number): Model?
 					weld:Destroy()
 				end
 				return
+			end
+			if occupant == nil then
+				car:SetAttribute("Boosting", false)
+				car:SetAttribute("Braking", false)
 			end
 			setOwner(car, if occupant and car:GetAttribute("Stalled") ~= true then player else nil)
 		end)
@@ -363,6 +372,10 @@ end
 ]]
 function CarService.setStalled(player: Player, car: Model, stalled: boolean)
 	car:SetAttribute("Stalled", stalled)
+	if stalled then
+		car:SetAttribute("Boosting", false)
+		car:SetAttribute("Braking", false)
+	end
 	setOwner(car, if not stalled and CarService.isDriving(player) then player else nil)
 	if stalled then
 		for _, instance in car:GetDescendants() do
@@ -392,6 +405,16 @@ function CarService.Init(_self: any)
 	end)
 	Net.onServerEvent("FlipCar", onFlip)
 	Net.onServerEvent("SpawnCar", onSpawn)
+	Net.onServerEvent("SetDriveState", function(player: Player, boosting: boolean, braking: boolean)
+		local car = CarService.get(player)
+		if not car or not CarService.isDriving(player) then
+			return
+		end
+		local stalled = car:GetAttribute("Stalled") == true
+		local fuel = tonumber(car:GetAttribute("Fuel")) or 0
+		car:SetAttribute("Boosting", boosting and not stalled and fuel > 0)
+		car:SetAttribute("Braking", braking)
+	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local car = cars[player]
 		cars[player] = nil

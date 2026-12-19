@@ -43,8 +43,13 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   nothing while driving. **E / B / Get out** puts you beside the driver's door.
 - Roll it over on a mesa slope: when it stops, the Flip hint (R / Y) or Flip button shows; after 1 s it's on its wheels.
 - Two players: each spawns their own car and can't drive the other's.
-- Feel (2026-11-23): the car should hold its line (no sideways sliding), turn crisply at any speed, stay planted
-  at top speed, and land level after a jump.
+- Feel (2026-12-18, weighty off-road sim-cade): driving on dirt roads feels faster and firmer than loose sand (higher
+  MPH and less coasting drag); sharp turns lean the body with controlled roll; **Space / A** (handbrake) kicks the
+  rear out into a drift; **Left Shift / X** (Boost) surges speed (+35%) and burns fuel 3× faster; **TailLight** glows
+  bright red while braking/handbraking and warm white in reverse; **Dash** shows live MPH, surface (`DIRT ROAD` /
+  `SAND` / `ROCK` / `AIRBORNE`), and `BOOST` / `DRIFT` / `STALLED`; **Camera** widens FOV with speed/boost, stays
+  orbitable with mouse/stick, and shakes on sand bumps, hard landings and wall crashes (respects Settings > Camera
+  Shake).
 - Tuning (all in `Config.Cars.Models.RustyPickup`): slides → raise `Grip` or `RearTireFriction`; turns too sharp /
   spins out → lower `TurnBoost`, `TurnResponse` or `SteerAngle`; turns too slowly → raise `TurnBoost` /
   `TurnLimit` or lower `RearTireFriction`; flips in turns → raise
@@ -91,3 +96,16 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   body past ~7° of steering and jammed. Fixed with no-collision between each wheel and its own car. **Check:** full
   lock turns forward and in reverse, U-turns, turning while climbing a slope — the car never stops dead; the wheels
   still hit rocks and other cars. If it still stops: look for the "Out of fuel" notice (empty tank) first.
+- **2026-12-18:** Overhauled car physical experience (weighty off-road sim-cade physics, 4-wheel surface detection for
+  Road/Sand/Rock, anti-roll, Spacebar handbrake drift, Left Shift Boost with 3× fuel burn, dynamic orbitable camera
+  with FOV + G-force lag + landing/crash/terrain shake, working brake/reverse/head lights, and MPH + surface dash)
+  plus rebuilt `CarKit` and `RustyPickup` (open wheel arches, visible springs/shocks/control arms/calipers/rotors,
+  treaded tires, 6-spoke deep-dish rims, bull bar, skid plate, roof light bar, full interior with live `Motor6D`
+  steering wheel, `SpotLight`/`PointLight` lights, boost exhaust glow, rear tire skid trails). **Important:** run
+  `lune run assets/build` before `rojo serve` so `Assets.rbxmx` updates. **Check:** steering wheel turns with A/D,
+  coil springs/shocks compress over bumps, tire treads spin cleanly, headlight SpotLights + roof bar + brake/reverse
+  lights + exhaust boost flames + rear tire trails, road vs sand feel, Spacebar drift, Shift boost, and camera shake.
+
+- **2026-12-19:** The 2026-12-18 car overhaul above was never shipped and was red (a steering-wheel weld bug, two type
+  errors, formatting). Fixed and merged as #17. **Check:** the steering wheel (hub + spokes) sits in the cab and turns
+  with A / D; nothing floats or drops off the car when it spawns.

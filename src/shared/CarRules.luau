@@ -9,6 +9,8 @@ local CarsConfig = require(script.Parent.Config.Cars)
 type CarStats = CarsConfig.CarStats
 
 export type DriveMode = "Drive" | "Brake" | "Coast"
+export type SurfaceKind = "Road" | "Sand" | "Rock"
+export type SurfaceStats = { SpeedScale: number, GripScale: number, CoastScale: number }
 
 local CarRules = {}
 
@@ -127,6 +129,100 @@ end
 -- Whether a car can be turned back over now: upside down and (almost) stopped.
 function CarRules.canFlip(upY: number, speed: number, flippedBelowUp: number, maxSpeed: number): boolean
 	return CarRules.isFlipped(upY, flippedBelowUp) and speed <= maxSpeed
+end
+
+-- Classifies the ground part under a wheel into Road, Rock or Sand.
+function CarRules.surfaceFromHit(materialName: string, partName: string): SurfaceKind
+	if materialName == "Ground" or partName == "Road" or partName == "Rut" or partName == "RingRoad" then
+		return "Road"
+	elseif
+		materialName == "Sandstone"
+		or materialName == "Slate"
+		or materialName == "Concrete"
+		or materialName == "Rock"
+	then
+		return "Rock"
+	end
+	return "Sand"
+end
+
+-- Returns speed, grip and rolling-drag multipliers for a ground surface.
+function CarRules.surfaceStats(kind: SurfaceKind, stats: CarStats): SurfaceStats
+	if kind == "Road" then
+		return {
+			SpeedScale = stats.RoadSpeedScale,
+			GripScale = stats.RoadGripScale,
+			CoastScale = stats.RoadCoastScale,
+		}
+	elseif kind == "Rock" then
+		return {
+			SpeedScale = stats.RockSpeedScale,
+			GripScale = stats.RockGripScale,
+			CoastScale = stats.RockCoastScale,
+		}
+	end
+	return {
+		SpeedScale = stats.SandSpeedScale,
+		GripScale = stats.SandGripScale,
+		CoastScale = stats.SandCoastScale,
+	}
+end
+
+-- Low-end launch torque multiplier: strong pull off the line, tapering smoothly to 1 at top speed.
+function CarRules.engineTorqueFactor(forwardSpeed: number, topSpeed: number, lowEndTorque: number): number
+	if topSpeed <= 0 or lowEndTorque <= 1 then
+		return 1
+	end
+	local t = math.clamp(math.abs(forwardSpeed) / topSpeed, 0, 1)
+	local falloff = (1 - t) * (1 - t)
+	return 1 + (lowEndTorque - 1) * falloff
+end
+
+-- Target wheel speed and drive mode accounting for surface speed scaling and Boost.
+function CarRules.driveTarget(
+	throttle: number,
+	forwardSpeed: number,
+	stats: CarStats,
+	speedScale: number,
+	boosting: boolean
+): (number, DriveMode)
+	local baseSpeed: number, mode: DriveMode = CarRules.drive(throttle, forwardSpeed, stats)
+	-- Braking and coasting have a target of 0, so scaling changes nothing there; only a forward target (> 0) boosts.
+	local scale = speedScale
+	if boosting and baseSpeed > 0 then
+		scale *= stats.BoostSpeedMultiplier
+	end
+	return baseSpeed * scale, mode
+end
+
+-- Sway-bar roll torque around LookVector: lifts the compressed side and settles the extended side.
+function CarRules.antiRollTorque(
+	leftCompression: number,
+	rightCompression: number,
+	stiffness: number,
+	mass: number,
+	gravity: number
+): number
+	local diff = math.clamp(leftCompression - rightCompression, -1, 1)
+	return diff * stiffness * mass * gravity
+end
+
+-- Dynamic camera field of view for current forward speed and boost state.
+function CarRules.targetFov(
+	baseFov: number,
+	maxSpeedFov: number,
+	boostFov: number,
+	speed: number,
+	topSpeed: number,
+	boosting: boolean
+): number
+	local ratio = if topSpeed > 0 then math.clamp(math.abs(speed) / topSpeed, 0, 1.35) else 0
+	local speedFov = baseFov + (maxSpeedFov - baseFov) * math.min(ratio, 1)
+	if boosting then
+		local extra = math.clamp((ratio - 0.5) / 0.85, 0.35, 1)
+		return speedFov + (boostFov - maxSpeedFov) * extra
+	end
+	return speedFov
 end
 
 return CarRules

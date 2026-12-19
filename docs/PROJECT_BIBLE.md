@@ -47,11 +47,13 @@ Driving uses Roblox's own vehicle controls (VehicleSeat), so it works on every d
 | Drive / steer | W A S D or arrows | Left stick, RT gas, LT brake | Thumbstick |
 | Spawn car (on foot) | C | D-pad Down | Spawn car button (bottom) |
 | Enter / exit car | E | B | Prompt / Get out button |
+| Handbrake / drift (while driving) | Space | A | Drift button |
+| Boost (hold, while driving) | Left Shift | X | Boost button |
 | Flip car (when upside down) | R | Y | Flip button (shows only when flipped) |
-| Boost (hold, from 1.5) | Left Shift | X | Big button by the jump button |
 | Menu | M | D-pad Up | Menu button |
 
-`Config.Controls`. On touch, Get out shows only while you drive and Flip only while your stopped car is upside down.
+`Config.Controls`. On touch, Get out, Boost and Drift show only while you drive and Flip only while your stopped car is
+upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
 
 ## 5. Systems
 
@@ -75,21 +77,29 @@ Driving uses Roblox's own vehicle controls (VehicleSeat), so it works on every d
   welded on, a VehicleSeat, 4 wheels on sliding struts with springs, motor hinges on all 4 wheels (4-wheel drive) and
   servo steering on the front two. The driver's client owns the car's physics and runs the motors; the server owns
   fuel and health, and owns a parked car (its motors hold it like a parking brake).
-- Driving (`Config.Cars.Models.RustyPickup`): top speed 60, reverse 22, acceleration 28, braking 60, coasting 6
-  (studs/s²); front wheels turn 45° standing still, 26° at top speed (320°/s); springs sag 0.5 studs, damping
-  ratio 0.55. Tires grip 1.4 in front and 0.9 at the rear, so the car turns in easily (2026-11-23).
-  Spring and motor strengths come from the car's mass (`Shared/CarRules`; motor torque ×2.2). In a turn each wheel
-  spins at its own speed, inner ones slower (`CarRules.wheelFactor`, like a differential).
-- **Arcade helpers** (2026-11-23, run by the driver's client through the car's `Assist` force and `TurnAssist`
-  torque): on the ground, **grip** cancels sideways sliding (rate 5/s, at most 1.2 g), **downforce** presses the car
-  down (0.6 studs/s² per stud/s), **turn assist** brings the car to 1.35× the turn rate its front wheels ask for
-  (bicycle model, response 10/s, at most 18 rad/s²); in the air it **levels itself** gently (6/s²). All per car in
-  `Config.Cars.Models`.
-- **Look (Rusty Pickup):** a long pickup (wheelbase 11.4, ~18 studs) with a tall, proud front end (raised hood with a
-  beveled nose and ridge, tall grille, high headlights, taller front flares) and a high cab belt line; muted sage
-  two-tone — chrome grille with bars, headlight bezels and turn signals,
-  bumper guard, fender flares, rocker stripe, door handles, mirrors on arms, a raised beveled roof panel, rims and
-  hubcaps, mud flaps, tailgate panel and handle, tow hitch, a spare tire and a toolbox in the bed.
+- Driving (`Config.Cars.Models.RustyPickup`, weighty off-road sim-cade): top speed 62 (on packed dirt roads; ~55 in
+  loose sand), reverse 22, acceleration 26 (with 1.25× low-end launch torque), braking 52, coasting 5 (1.5× rolling
+  drag in sand, 0.8× on roads); front wheels turn 42° standing still, 24° at top speed (280°/s); springs sag 0.65
+  studs, damping ratio 0.45. Tires grip 1.4 in front and 0.9 at the rear. In a turn each wheel spins at its own speed
+  (`CarRules.wheelFactor`).
+- **Physical driving helpers** (run on `PreSimulation` by the driver's client through `Assist` and `TurnAssist`,
+  scaled by how many wheels touch the ground via 4-wheel raycasts): **surface feel** (Road vs Sand vs Rock speed,
+  grip and rolling drag), **grip** (rate 3.8/s, cap 1.05 g), **downforce** (0.55 studs/s² per stud/s), **anti-roll**
+  sway bar (`AntiRoll` 0.55 from left/right compression), **turn assist** (1.25× bicycle rate, response 8.5/s, cap
+  15 rad/s²), and **air levelling** (4.5/s²). **Handbrake** (Space / A) cuts lateral grip (0.28×), locks rear wheels
+  and boosts turn-in (1.45×) for drifting.
+- **Camera & HUD** (`CarCameraController`, `FuelController`): orbitable custom chase camera with speed/boost FOV
+  (70° → 84° → 92°), turn look-ahead, G-force lag, terrain rumble and landing/crash shake (respects `CameraShake`);
+  working head/tail/brake/reverse lights on all cars; bottom dash showing MPH, surface (`DIRT ROAD`/`SAND`/`ROCK`/`AIRBORNE`),
+  `BOOST`/`DRIFT`/`STALLED` badge and the FUEL bar.
+- **Look (Rusty Pickup):** a rugged off-road pickup (`Wheelbase` 11.8, `37"` treaded tires on deep-dish 6-spoke rims with
+  brake rotors and calipers, visible coil springs, shocks and control arms) with sculpted open wheel wells and
+  3-piece fender flares; front steel skid plate, tubular bull bar, recovery hooks and fog lights; dual headlights
+  (`SpotLight`s) and roof off-road light bar; sloped power-bulge hood with cowl vents and wipers; rock sliders,
+  twin-arm mirrors with glass, full cab interior (contoured bench, headrests, gauge hood, glowing dial strip, shifter,
+  live `Motor6D`-animated steering wheel); ribbed pickup bed with wheel tubs, headache roll bar, slanted spare tire,
+  toolbox and jerry can; dual exhaust with boost glow, multi-lens tail/reverse lights (`PointLight`s) and rear tire
+  skid trails.
 - **Spawn car** (owner, 2026-11-23): there is no automatic car. On foot, the Spawn car button (C / D-pad Down) puts
   your car on clear flat ground beside you (right, left, front or back), facing your way, replacing your old one.
   Once every 15 s. The first car has a full tank; a car spawned again keeps the old car's fuel but at least 25 — a
@@ -98,7 +108,8 @@ Driving uses Roblox's own vehicle controls (VehicleSeat), so it works on every d
   **Exit:** Interact (E / B / Get out button) puts you beside the driver's door.
 - **Flip:** when the car is upside down and slower than 5 studs/s, Flip (from the seat or within 30 studs) rights
   it after 1 s, lifted 4 studs.
-- **Boost** (1.5, hold): +35% top speed and torque, burns fuel 3× as fast. No cooldown — fuel is the limit.
+- **Boost** (hold Left Shift / X): +35% top speed and +45% torque, burns fuel 3× as fast (`FuelService` via
+  `SetDriveState`). No cooldown — fuel is the limit.
 
 ### 5.3 Fuel
 
