@@ -31,6 +31,10 @@
 				"ChatVersion": "TextChatService"
 			}
 		},
+		"MaterialService": {
+			"$className": "MaterialService",
+			"$path": "assets/generated/surfaces"
+		},
 		"Lighting": {
 			"$properties": {
 				"LightingStyle": "Realistic",

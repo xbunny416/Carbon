@@ -31,7 +31,8 @@ and every call made where the bible is silent — read the matching entry before
   real physics, burn and chain-blast nearby cars (`Services/WreckService`), and crash chaos on every hit (chunks shear
   off, sparks and dust, damaged cars smoke and burn, `Controllers/CrashController`). The owner said "do all step": **next,
   in this order:** lighting + ground realism, then realistic car models (free Creator Store meshes only after the owner
-  approves candidates), then map props; HUD polish (bible §8, 2.1) after.
+  approves candidates), then map props; HUD polish (bible §8, 2.1) after. **Done 2026-12-21:** steps 2 (crash chaos, #25)
+  and 3 (lighting + ground, #26: `LightingService`, `Config.World.Surfaces`); **left: step 4 car models, step 5 props.**
 
 ## Who the owner is and how they like to work
 

@@ -34,17 +34,18 @@ return {
 	NeonTeal = "#3FF2E0", -- gameplay markers only (hidden in a running game)
 	NeonPink = "#B98884",
 	WarmLight = "#F2D9A6", -- lamp glow (Neon)
-	-- Desert ground and rock
-	Sand = "#C9AE85",
-	SandLight = "#D2BC96",
-	SandDark = "#B89B72",
-	Badland = "#A8805E",
-	DirtRoad = "#8C7355",
-	DirtRut = "#776147",
-	Mesa = "#A0634A",
-	MesaLight = "#B47A5C",
-	MesaDark = "#7E4C3A",
-	Sandstone = "#BE9672",
+	-- Desert ground and rock. These are near-neutral light tints: the ground and rock now carry real photo textures
+	-- (Config.World.Surfaces) that a part's colour multiplies, so a strong colour here would double up with the picture.
+	Sand = "#E4DCCB",
+	SandLight = "#ECE5D6",
+	SandDark = "#D3C8B3",
+	Badland = "#C2AE97",
+	DirtRoad = "#B6A48C",
+	DirtRut = "#988670",
+	Mesa = "#CDB4A4",
+	MesaLight = "#D8C2B4",
+	MesaDark = "#B49C8C",
+	Sandstone = "#D4C0AC",
 	Boulder = "#95765E",
 	-- Plants
 	Sage = "#8C9A74",
