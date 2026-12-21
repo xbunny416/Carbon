@@ -19,19 +19,38 @@ return {
 	HitCooldown = 0.8, -- seconds before the same pair (or the same car against the world) can hurt again
 	SpawnProtection = 3, -- seconds a new car can't be hurt
 	LowFraction = 0.3, -- the health bar turns red below this share
-	-- The wreck explosion (Assets.VFX.CarExplosion, played by Controllers/WreckController): sizes in studs, times in s.
+	-- The wreck explosion (Assets.VFX.CarExplosion, played by Controllers/WreckController): fire, smoke and sparks are
+	-- particles, this is the rest. Studs, seconds.
 	Explosion = {
-		Life = 4, -- seconds before the effect is removed
-		FlashSize = 44,
-		FlashTime = 0.25,
-		FireSize = 28,
-		FireTime = 0.7,
-		SmokeSize = 18,
-		SmokeRise = 20,
-		SmokeTime = 2.6,
-		ShardMin = 14, -- studs a shard flies sideways (random between these)
-		ShardMax = 34,
-		ShardLift = 12, -- studs it is thrown up
-		ShardTime = 0.9,
+		Life = 9, -- seconds before the effect is removed (the black smoke lasts longest)
+		LightBrightness = 4, -- the flash of light on the sand and the cars around
+		LightRange = 55,
+		LightTime = 0.6, -- seconds the flash takes to fade
+		ShakeRadius = 170, -- the camera shakes within this many studs of the blast...
+		ShakeStrength = 1, -- ...by this much (0..1) at the blast, less further out
+	},
+	-- What is left of a wrecked car (Services/WreckService, Shared/WreckRules): it is blown apart with real physics
+	-- into the hull, chunks of body and loose wheels, scorched and burning, and lies there for Life seconds.
+	Wreck = {
+		Life = 24, -- seconds a wreck stays before it is removed
+		BurnLife = 18, -- seconds its fire burns (never longer than Life)
+		MaxWrecks = 4, -- wrecks that may lie around at once; the oldest goes first
+		GridX = 3, -- the body is cut into GridX x GridY x GridZ chunks (across, up, along the car)...
+		GridY = 2,
+		GridZ = 4, -- ...and every chunk but the one holding the hull flies off
+		ChassisLift = 95, -- studs/s the hull is thrown up (gravity is 196 studs/s², so ~23 studs high)
+		ChassisDrift = 28, -- studs/s it is thrown sideways at most
+		ChassisSpin = 14, -- rad/s of random tumble
+		ChunkSpeedMin = 40, -- studs/s a chunk or wheel flies sideways, away from the middle
+		ChunkSpeedMax = 100,
+		ChunkLiftMin = 45, -- studs/s it is thrown up
+		ChunkLiftMax = 115,
+		ChunkSpin = 9, -- rad/s of random tumble
+		Soot = 0.8, -- how far every part is darkened toward soot (0 = untouched, 1 = black)
+		SmallPart = 6, -- studs³: smaller parts of a chunk don't collide (trim)
+		BlastDelay = 0.2, -- seconds after the wreck before its blast reaches other cars (a ripple, not one flash)
+		BlastRadius = 55, -- studs: cars inside it are hit
+		BlastDamage = 32, -- health taken at the middle, falling off to 0 at the edge (less than MaxHit)
+		BlastPush = 70, -- studs/s a car at the middle is shoved away, falling off the same way
 	},
 }

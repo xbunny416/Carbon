@@ -156,6 +156,24 @@ function DamageService.hurt(player: Player, car: Model, amount: number)
 	hurt(player, car, amount, nil)
 end
 
+--[[
+	Blast damage from a wreck nearby (Services/WreckService): like a hit, but nobody is credited, and a car in the spawn
+	center or one that has only just appeared is left alone. Never more than MaxHit.
+]]
+function DamageService.blast(player: Player, car: Model, amount: number)
+	local chassis = car.PrimaryPart
+	local track = tracks[car]
+	if not chassis or not track or os.clock() - track.Seen < Config.Damage.SpawnProtection then
+		return
+	end
+	local map = Config.World.Map
+	local at = chassis.Position
+	if DamageRules.inSafeZone(at.X - map.Origin[1], at.Z - map.Origin[3], map.CenterHalfSize) then
+		return
+	end
+	hurt(player, car, math.min(amount, Config.Damage.MaxHit), nil)
+end
+
 -- Dev tools: forgets what the car was doing, so a teleport (a jump in position and a stop) is not counted as a crash;
 -- the car also gets its spawn protection again.
 function DamageService.forget(car: Model)

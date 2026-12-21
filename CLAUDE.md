@@ -26,8 +26,11 @@ and every call made where the bible is silent — read the matching entry before
 - **Built (2026-12-19):** 1.6 Studio-only dev panel (Dev menu: tank, repair / hurt / wreck, barrels, zone teleport).
   Found and fixed while testing it: a leftover Studio Baseplate had blocked every oil barrel spot (`MapService`).
 - **Fixed (2026-12-19):** front wheels shook under acceleration — heavier, bigger steering strut / knuckle (`CarKit`).
-- **Next:** 2.1 HUD polish (bible §8). Owner: send Studio screenshots of the new cars for a polish pass (they were
-  built from numbers).
+- **Look changed (2026-12-21):** the owner wants **realistic Wreckfest-style demolition**, not cartoon (see Taste and
+  Standing decisions). **Built:** the wreck explosion (real particles, camera shake) and wrecks that blow apart with
+  real physics, burn and chain-blast nearby cars (`Services/WreckService`). **Next, in this order:** crash chaos on
+  every hit (parts shear off, damaged cars smoke and burn), then lighting + ground realism, then realistic car models
+  (free Creator Store meshes only after the owner approves candidates), then map props; HUD polish (bible §8, 2.1) after.
 
 ## Who the owner is and how they like to work
 
@@ -43,9 +46,12 @@ and every call made where the bible is silent — read the matching entry before
 - Sends **reference pictures** from other games: take the look, never copy models or assets. Save them under
   `docs/reference/` with a table of what to take from each; write their answers there too.
 - Likes **many options to choose from** for visual things (e.g. 10 different thumbnail styles), then picks one.
-- Taste (changed 2026-11-19): the **blocky-parts style** — use the `roblox-blocky-parts-style` skill for every model,
-  prop, building and car: chunky primitives, wedge bevels, muted earthy colors, medium detail, soft hazy light. Maps
-  and cars are still built **in code** (layouts / `assets/cars`), sized to the avatar.
+- Taste (changed 2026-12-21): **realistic, gritty Wreckfest-style demolition** — "less cartoon, more wild, bigger
+  bombs, more chaos like physics, no AI-slop look". It replaced the blocky-parts style of 2026-11-19; the
+  `roblox-blocky-parts-style` skill no longer applies to new work. Dirty, scorched, rusted, real fire / smoke / dust,
+  things that break and fly with real physics; no neon, no flat pastel, no generic bright cartoon. Models come from parts
+  in code plus Studio-generated PBR materials, and **free Creator Store meshes only after the owner has seen candidates
+  and approved them**. Maps and cars are still built **in code** (layouts / `assets/cars`), sized to the avatar.
 - Changes their mind as the game grows (renames, removing features): record each change with its date in
   DECISIONS.md and keep the "Standing owner decisions" list below current so nobody brings a removed thing back.
 - Playtests in Studio and reports in short lists; turn each list into a numbered fix list, fix it in one PR when
@@ -65,8 +71,10 @@ says otherwise.)
 - **No rewards for liking the game** (against Roblox rules); group-join rewards are fine.
 - **Private servers earn nothing** progression-wise unless the owner decides otherwise for this game.
 - Developer tools are **Studio-only** (`Config.Dev.AllowedUserIds` empty) until the owner adds their UserId.
-- **Look = blocky-parts style** (2026-11-19, replaced the bright detailed Route 66 look): muted palette in
-  `maps/lib/Palette.luau`, Neon only on real lights. Don't bring back saturated / neon styling.
+- **Look = realistic Wreckfest-style demolition** (2026-12-21, replaced the blocky-parts style of 2026-11-19, which had
+  replaced the bright Route 66 look): gritty, scorched, dusty; real particles and physics. Don't bring back the
+  cartoon look, saturated / neon styling or flat pastel colors. The map and the cars are still in the old look until
+  their turn (Status above).
 - **No town** (2026-11-23): the motel, gas station, garage and the rest were deleted; the center is plain sand
   with spawn pads, no walls. Don't bring buildings back to the center.
 - **No coin system** (2026-11-23): no currency, no selling, no shop / garage purchases. **Oil is fuel only** and

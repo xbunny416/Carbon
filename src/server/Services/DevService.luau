@@ -19,6 +19,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local CarService = require(script.Parent:WaitForChild("CarService"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local OilService = require(script.Parent:WaitForChild("OilService"))
+local WreckService = require(script.Parent:WaitForChild("WreckService"))
 
 local DevService = {}
 
@@ -126,6 +127,22 @@ local function dropOil(player: Player)
 	end
 end
 
+-- A wreck-sized explosion in front of you: everyone sees it, and cars near it (yours too) are shoved and hurt.
+local function blast(player: Player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	local forward = if flat.Magnitude > 0.1 then flat.Unit else -Vector3.zAxis
+	local at = root.Position + forward * Config.Dev.BlastDistance
+	Net.fireAll("CarWrecked", at)
+	WreckService.blast(at, nil)
+	done(player, "Blast")
+end
+
 local commands: { [string]: Command } = {
 	FuelFull = carCommand("FuelFull", function(_player: Player, car: Model)
 		car:SetAttribute("Fuel", tonumber(car:GetAttribute("FuelMax")) or 0)
@@ -143,6 +160,7 @@ local commands: { [string]: Command } = {
 		car:SetAttribute("Health", 0)
 		CarService.wreck(player, car)
 	end),
+	Blast = blast,
 	DropOil = dropOil,
 	ClearOil = function(player: Player)
 		OilService.clear()

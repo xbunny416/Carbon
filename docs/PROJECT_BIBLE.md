@@ -26,12 +26,14 @@ playtests. Sections with *TBD* are still open — ask before building them.
 
 ## 3. Look and feel
 
-- **Art direction (owner, 2026-11-19): the blocky-parts style** — skill `.claude/skills/roblox-blocky-parts-style`.
-  Real objects simplified into boxes, wedges and a few cylinders: readable silhouettes, wedge bevels, medium detail,
-  muted earthy colors, built-in materials (Sand, Ground, Sandstone, WoodPlanks, LeafyGrass), Neon only on real
-  lights. Soft hazy daylight (`ClockTime` 14.5, a light blue-grey Atmosphere). Subject: open Route 66 desert — sand,
-  mesas, sage, blocky cacti, dirt roads with poles, edge cliffs. Maps and cars are built in code (`maps/layouts`,
-  `assets/`). No reference pictures yet.
+- **Art direction (owner, 2026-12-21): realistic Wreckfest-style demolition** — "less cartoon, more realistic, more
+  wild, bigger bombs, more chaos like physics, no AI-slop look". It replaces the blocky-parts style of 2026-11-19
+  (skill `.claude/skills/roblox-blocky-parts-style` no longer drives new work). Gritty and dirty, not clean: scorched
+  and rusted metal, dust, real fire and smoke, things breaking and flying apart with real physics. Built in code
+  from parts plus Studio-generated PBR materials, and free Creator Store meshes the owner approves first; never the
+  generic bright / neon / flat-pastel look. **Done so far:** explosions and wrecks (§5.5). **Still the old look, to be
+  redone in order:** lighting and ground, then the car models, then the map props. Subject unchanged: open desert,
+  mesas, dirt roads, edge cliffs. Maps and cars stay built in code (`maps/layouts`, `assets/`).
 - **Map palette:** `maps/lib/Palette.luau` — the muted palette from the skill.
 - **UI:** dark slate `#1E1E24` + the sunset orange accent `#FF7A1A` (`Ui/Kit.Colors`).
 - **Audio:** free Creator Store only (`Config/Audio.luau`): desert-rock music, engine loop, boost, crash, wreck,
@@ -148,7 +150,8 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
 - Car health 100 (starter). When two cars hit with a closing speed over 20 studs/s, the car that is hit takes
   **(speed − 20) × 1.5** damage and the rammer takes 30% of that. Hitting the world over 40 studs/s does
   **(speed − 40) × 0.5**. *(tune)* The server works this out from replicated velocities, with sanity caps.
-- **Wreck** at 0 health: explosion VFX, the car is gone; spawn a new one (Spawn car rules above).
+- **Wreck** at 0 health: a big explosion, and the car **blows apart and burns on the ground** (below); spawn a new one
+  (Spawn car rules above).
 - **Spawn center is safe:** no damage within `CenterHalfSize`.
 - **How it works** (`Config.Damage`, `Services/DamageService`, `Shared/DamageRules`): every 0.05 s the server looks at
   each car's velocity. Two cars within 24 studs that were closing in over 20 studs/s **and** whose speed really changed
@@ -156,16 +159,27 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
   rammer. A car that loses over 40 studs/s in one check (and wasn't in a car hit) hit the world. Sanity caps: one hit
   does at most **60** (a full car survives any single hit), speeds count up to 140, damage under 1 is ignored, the same
   pair / car can only be hurt again after 0.8 s, and a new car is safe for 3 s.
-- **On a wreck:** the driver is put beside the car unhurt, everyone sees a blocky explosion (flash, fireball, smoke,
-  shards — `Assets.VFX.CarExplosion`, `Controllers/WreckController`), the car is gone, its owner is told, and may press
-  Spawn car straight away (no cooldown; the new car has at least 25 fuel and **full health**). Whoever wrecked it gets
-  "You wrecked Sam's car!". There is no repair: a fresh car is the repair.
+- **On a wreck** (2026-12-21, owner: "more exaggerated bomb, more chaos like physics"): the driver is put beside the
+  car unhurt and everyone sees a real particle explosion — a fireball and hot core, a ground dust ring, a rising plume
+  of dark smoke with lighter puffs, streaks of embers, a flash of light — and the camera shakes by how near you are
+  (`Assets.VFX.CarExplosion`, `Controllers/WreckController`, `Config.Damage.Explosion`). The car itself is **blown
+  apart with real physics** (`Services/WreckService`, `Shared/WreckRules`, `Config.Damage.Wreck`): the drive parts go
+  so every tire comes off; the body is cut into 3 x 2 x 4 chunks by where its parts sit; each chunk but the one
+  around the hull flies off sideways and up, the hull is thrown ~23 studs up and tumbles; everything is scorched
+  toward soot; the hull and the two biggest chunks burn (`Assets.VFX.WreckFire`: flames, smoke, a flickering light)
+  for 18 s; the wreck lies there 24 s, at most 4 at once (the oldest goes first).
+  **Chain blast:** 0.2 s later the blast hits every other car within 55 studs: shoved away (up to 70 studs/s) and
+  hurt (up to 32 health, less with distance; never in the spawn center, never within 3 s of spawning), so a wreck next
+  to others can wreck them too. Whoever wrecked it gets "You wrecked Sam's car!" (blast kills credit nobody). The
+  owner may press Spawn car straight away (no cooldown; the new car has at least 25 fuel and **full health**).
+  There is no repair: a fresh car is the repair.
 - **HUD:** a HEALTH bar above the key hints while driving (green, red below 30 %, flashes when hit). A `CarWreck` sound
   slot exists in `Config.Audio` (silent until an id is set).
 
 ### 5.6 Dev panel (Studio-only — built 2026-12-19)
 
-Fill or empty the tank, damage or wreck your car, teleport to a zone, drop an oil barrel next to you, clear all oil.
+Fill or empty the tank, damage or wreck your car, teleport to a zone, drop an oil barrel next to you, clear all oil,
+and (2026-12-21) **Blast**: a wreck-sized explosion 25 studs in front of you that shoves and hurts the cars near it.
 
 - **Who:** inside Studio playtests (`Config.Dev.AllowInStudio`); in live servers only `Config.Dev.AllowedUserIds`
   (empty). A **Dev** button in the left menu, shown only to allowed players; `Services/DevService` checks every

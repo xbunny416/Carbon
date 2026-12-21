@@ -31,7 +31,15 @@ return {
 			expect.truthy(damage.MaxHit < car.Health, `a single hit can't wreck a full {id}`)
 		end
 		expect.truthy(damage.LowFraction < 1, "LowFraction")
-		expect.truthy(damage.Explosion.ShardMin < damage.Explosion.ShardMax, "shards fly a range")
+		for key, value in damage.Wreck :: any do
+			expect.truthy(type(value) == "number" and value > 0, `Wreck.{key}`)
+		end
+		expect.truthy(damage.Wreck.BurnLife <= damage.Wreck.Life, "the fire doesn't outlast the wreck")
+		expect.truthy(damage.Wreck.ChunkSpeedMin < damage.Wreck.ChunkSpeedMax, "chunks fly a range of speeds")
+		expect.truthy(damage.Wreck.ChunkLiftMin < damage.Wreck.ChunkLiftMax, "chunks are thrown a range of heights")
+		expect.truthy(damage.Wreck.Soot <= 1, "Soot is a share")
+		expect.truthy(damage.Wreck.BlastDamage <= damage.MaxHit, "a blast is no bigger than the biggest hit")
+		expect.truthy(damage.Wreck.BlastDamage < starter.Health, "one blast can't wreck a full car")
 		expect.truthy(starter.Health > 0, "the starter car has health")
 	end,
 	["a ram hurts the car that is hit by (closing - 20) x 1.5 and the rammer by 30% of that"] = function()
@@ -84,25 +92,56 @@ return {
 		expect.equal(DamageRules.fraction(5, 0), 0, "no max means empty")
 		expect.equal(DamageRules.fraction(500, 100), 1, "never over full")
 	end,
-	["the explosion asset has a flash, a fireball with a light, smoke and shards, all anchored and non-colliding"] = function()
+	["the explosion and wreck fire assets are particle effects with real textures, counts and a light"] = function()
 		local vfx = Assets.build():FindFirstChild("VFX")
 		local explosion = vfx and vfx:FindFirstChild("CarExplosion")
 		expect.truthy(explosion ~= nil, "VFX.CarExplosion")
-		expect.equal(explosion.PrimaryPart and explosion.PrimaryPart.Name, "Fireball")
-		local found: { [string]: boolean } = {}
+		expect.equal(explosion.Anchored, true, "the holder is anchored")
+		expect.equal(explosion.CanCollide, false, "the holder doesn't collide")
+		local emitters: { [string]: boolean } = {}
 		local light = false
-		for _, part in explosion:GetDescendants() do
-			if part:IsA("BasePart") then
-				expect.equal(part.Anchored, true, `{part.Name} anchored`)
-				expect.equal(part.CanCollide, false, `{part.Name} no collision`)
-				found[string.match(part.Name, "^%a+") :: string] = true
-			elseif part.ClassName == "PointLight" then
+		for _, item in explosion:GetDescendants() do
+			if item.ClassName == "ParticleEmitter" then
+				emitters[item.Name] = true
+				expect.truthy(
+					string.find(item.Texture, "rbxasset://textures/particles/", 1, true) ~= nil,
+					`{item.Name} texture`
+				)
+				expect.truthy(
+					not string.find(item.Texture, "sparkles_main", 1, true),
+					`{item.Name} isn't the default sparkle`
+				)
+				local count = item:GetAttribute("Count")
+				expect.truthy(type(count) == "number" and count > 0, `{item.Name} has a Count`)
+				expect.equal(item.Enabled, false, `{item.Name} only bursts when told to`)
+			elseif item.ClassName == "PointLight" then
 				light = true
 			end
 		end
-		for _, name in { "Flash", "Fireball", "Smoke", "Shard" } do
-			expect.truthy(found[name], `a part named {name}`)
+		for _, name in { "Fireball", "Core", "Smoke", "Puffs", "Dust", "Embers" } do
+			expect.truthy(emitters[name], `an emitter named {name}`)
 		end
-		expect.truthy(light, "the fireball carries a real light")
+		expect.truthy(explosion:FindFirstChild("Ground", true) ~= nil, "an attachment for the ground dust ring")
+		expect.truthy(light, "the blast carries a real light")
+
+		local fire = vfx and vfx:FindFirstChild("WreckFire")
+		expect.truthy(fire ~= nil, "VFX.WreckFire")
+		local burn = fire:FindFirstChild("Burn")
+		expect.truthy(burn ~= nil and burn.ClassName == "Attachment", "the Burn attachment the client copies")
+		local flames, smoke, glow = false, false, false
+		for _, item in burn:GetChildren() do
+			if item.ClassName == "ParticleEmitter" then
+				expect.truthy(item.Rate > 0 and item.Enabled, `{item.Name} burns on its own`)
+				expect.truthy(
+					string.find(item.Texture, "rbxasset://textures/particles/", 1, true) ~= nil,
+					`{item.Name} texture`
+				)
+				flames = flames or item.Name == "Flames"
+				smoke = smoke or item.Name == "Smoke"
+			elseif item.ClassName == "PointLight" then
+				glow = true
+			end
+		end
+		expect.truthy(flames and smoke and glow, "flames, smoke and a light")
 	end,
 }
