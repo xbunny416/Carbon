@@ -1,0 +1,12 @@
+<roblox version="4">
+  <Item class="MaterialVariant" referent="0">
+    <Properties>
+      <string name="Name">CarOffSand</string>
+      <token name="BaseMaterial">1296</token>
+      <Content name="ColorMapContent">
+        <uri>rbxassetid://125996483107086</uri>
+      </Content>
+      <float name="StudsPerTile">48</float>
+    </Properties>
+  </Item>
+</roblox>

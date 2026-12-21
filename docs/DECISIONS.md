@@ -459,3 +459,24 @@ Claude's calls on how:
   of its middle, 2.4 studs up, the same for every car.
 - **No gameplay change:** damaged cars don't lose speed or power. Not built (not asked): a damaged car's top speed
   dropping, wheels coming off before the wreck, tires going flat, the hood flying off at low health.
+
+## Realistic look, step 3: lighting and ground (2026-12-21)
+
+Step 3 of the order agreed with the owner ("do all step"). Claude's calls:
+- **Light from code:** `LightingService` applies `Config.World.Lighting` at start-up: sun at 15.8 h (long shadows), warm
+  tint, low sky fill so shadows are dark, dust haze near the horizon with a dusty-blue sky overhead, desaturated
+  (-0.26) higher-contrast grade, weak bloom, no depth of field. It also removes duplicate effects left in the place
+  (it had two Atmospheres and two SunRays; only one is effective, so which one won was luck).
+- **Textures:** Studio's material generator returns four candidate colour images per request, not a finished
+  PBR material, so only colour maps are used: pebbled flat sand, gravelly dirt (roads), red strata (mesas). Ids and tile
+  sizes are in `Config.World.Surfaces`; `lune run assets/build` writes one MaterialVariant file each
+  (`assets/generated/surfaces`, mapped to MaterialService in `default.project.json`) because a game script cannot
+  set a variant's BaseMaterial (plugin-only). `SurfaceController` then calls `SetBaseMaterialOverride` per client (works
+  from a LocalScript). Physics is unchanged: cars still see Sand / Ground / Sandstone.
+- **Palette made near-neutral** (Sand, Dirt, Mesa, Sandstone) because a part's colour multiplies the picture; the first
+  try was Mars-orange. **Not yet re-checked in Studio after that last colour change and the sun-tint change.**
+- **Needs the owner:** restart `rojo serve` once (the project file gained a MaterialService entry) and reconnect
+  the plugin; until then the three variants only exist where Claude created them by hand in the open place. Not built:
+  tire dust, normal / roughness maps, the Rock / Slate / Wood materials (only 3 are textured).
+- **Left of "do all step":** step 4, realistic car models (rust, dents, grime; shortlist of free Creator Store
+  meshes for the owner to approve first), and step 5, map props (cacti, rocks, poles). Not started.

@@ -224,3 +224,10 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   Studio with one player: three hurts (each tore off 2 chunks, CarHit arrived), smoke at 25% health, flames at 8%, sheared
   pieces gone after 30 s, a wreck right after, no script errors. **Please check:** the Crash chaos section above, by
   really ramming things; say if chunks come off too often / too rarely or the smoke is too much.
+
+- **2026-12-21 (owner: "do all step"):** step 3, lighting + ground (PR #26). **First restart `rojo serve` and reconnect
+  the Rojo plugin** (new MaterialService entry). Then Play: warm low sun with long shadows, dusty haze, muted colours,
+  pebbled cracked sand, gravel roads, red strata on the mesas; driving feel unchanged. Claude saw an earlier version in
+  Studio (too orange, then a murky sky; both tuned) but **not the final colours**: tell Claude if the sand is too orange
+  / too grey, the haze too thick or the shadows too dark. Tune in `Config.World.Lighting` and `maps/lib/Palette.luau`
+  (`lune run maps/build`).
