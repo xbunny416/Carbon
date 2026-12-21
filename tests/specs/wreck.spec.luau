@@ -85,6 +85,68 @@ return {
 		near(WreckRules.scorch(0.8, 0.1, 5), 0.1, "never past soot")
 		near(WreckRules.scorch(0.8, 0.1, -1), 0.8, "never backwards")
 	end,
+	["a hit shears off nothing when soft, then one more chunk per PerChunk of damage, up to the cap"] = function()
+		local shear = Config.Damage.Shear
+		expect.equal(
+			WreckRules.shearCount(shear.MinHit - 0.1, shear.MinHit, shear.PerChunk, shear.MaxChunks),
+			0,
+			"a soft hit"
+		)
+		expect.equal(
+			WreckRules.shearCount(shear.MinHit, shear.MinHit, shear.PerChunk, shear.MaxChunks),
+			1,
+			"just hard enough"
+		)
+		expect.equal(
+			WreckRules.shearCount(shear.MinHit + shear.PerChunk, shear.MinHit, shear.PerChunk, shear.MaxChunks),
+			math.min(2, shear.MaxChunks),
+			"one more per PerChunk"
+		)
+		expect.equal(
+			WreckRules.shearCount(10000, shear.MinHit, shear.PerChunk, shear.MaxChunks),
+			shear.MaxChunks,
+			"capped"
+		)
+		expect.equal(WreckRules.shearCount(50, 8, 0, 3), 0, "no PerChunk, no shearing")
+		expect.truthy(shear.MinHit < Config.Damage.MaxHit, "a hard enough hit exists")
+		expect.truthy(shear.SpeedMin < shear.SpeedMax and shear.LiftMin < shear.LiftMax, "ranges")
+		expect.truthy(shear.EdgeWeight >= 1 and shear.MaxLoose >= shear.MaxChunks, "weights and caps")
+	end,
+	["bumpers and fenders on the outside of the car shear before the cab"] = function()
+		expect.equal(WreckRules.shearWeight(0, 1, grid, 3), 3, "the left side")
+		expect.equal(WreckRules.shearWeight(1, 0, grid, 3), 3, "the front")
+		expect.equal(WreckRules.shearWeight(1, grid[3] - 1, grid, 3), 3, "the back")
+		expect.equal(WreckRules.shearWeight(grid[1] - 1, 1, grid, 3), 3, "the right side")
+		expect.equal(WreckRules.shearWeight(1, 1, grid, 3), 1, "the middle")
+	end,
+	["pick chooses by weight and never outside the list"] = function()
+		expect.equal(WreckRules.pick({}, 0.5), 0, "nothing to pick")
+		expect.equal(WreckRules.pick({ 0, 0 }, 0.5), 0, "all zero")
+		expect.equal(WreckRules.pick({ 1, 1, 1 }, 0), 1, "first third")
+		expect.equal(WreckRules.pick({ 1, 1, 1 }, 0.5), 2, "middle third")
+		expect.equal(WreckRules.pick({ 1, 1, 1 }, 1), 3, "the very end stays inside")
+		expect.equal(WreckRules.pick({ 3, 1 }, 0.74), 1, "a heavy weight covers most of the range")
+		expect.equal(WreckRules.pick({ 3, 1 }, 0.76), 2, "the light one still gets its quarter")
+		expect.equal(WreckRules.pick({ 0, 5 }, 0), 2, "a zero weight is never picked")
+	end,
+	["a car smokes under half health and burns in the last quarter, worse the lower it goes"] = function()
+		local cfg = Config.Damage.Smoke
+		local smoke, fire = WreckRules.damageFx(1, cfg.SmokeBelow, cfg.FireBelow)
+		expect.equal(smoke, 0, "a healthy car doesn't smoke")
+		expect.equal(fire, 0, "or burn")
+		smoke, fire = WreckRules.damageFx(cfg.SmokeBelow, cfg.SmokeBelow, cfg.FireBelow)
+		expect.equal(smoke, 0, "right at the line it is still clean")
+		smoke, fire = WreckRules.damageFx(cfg.SmokeBelow * 0.5, cfg.SmokeBelow, cfg.FireBelow)
+		near(smoke, 0.5, "halfway down it smokes halfway")
+		expect.equal(fire, 0, "no flames yet")
+		smoke, fire = WreckRules.damageFx(cfg.FireBelow * 0.5, cfg.SmokeBelow, cfg.FireBelow)
+		expect.truthy(smoke > 0.5 and fire > 0.49 and fire < 0.51, `smoke {smoke}, fire {fire}`)
+		smoke, fire = WreckRules.damageFx(0, cfg.SmokeBelow, cfg.FireBelow)
+		expect.equal(smoke, 1, "nearly dead smokes fully")
+		expect.equal(fire, 1, "and burns fully")
+		expect.truthy(cfg.FireBelow < cfg.SmokeBelow, "it smokes before it burns")
+		expect.truthy(cfg.SmokeRateMin < cfg.SmokeRateMax, "smoke gets thicker")
+	end,
 	["no more than MaxWrecks lie around: older ones are removed to make room"] = function()
 		expect.equal(WreckRules.toRemove(0, 4), 0, "room for the first")
 		expect.equal(WreckRules.toRemove(3, 4), 0, "room for the fourth")

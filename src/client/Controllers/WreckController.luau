@@ -11,13 +11,13 @@
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Net = require(Shared:WaitForChild("Net"))
 local WreckRules = require(Shared:WaitForChild("WreckRules"))
 
+local Effects = require(script.Parent.Parent:WaitForChild("Lib"):WaitForChild("Effects"))
 local CarCameraController = require(script.Parent:WaitForChild("CarCameraController"))
 
 local WreckController = {}
@@ -28,18 +28,8 @@ local GROUND_PROBE = 40 -- studs down the dust ring looks for the ground
 local FIRE_FADE = 6 -- seconds the last smoke needs to clear after the fire is switched off
 local TAG = "BurningWreck"
 
-local function tween(instance: Instance, seconds: number, goal: { [string]: any })
-	TweenService:Create(instance, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
-end
-
-local function asset(group: string, name: string): Instance?
-	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local folder = assets and assets:FindFirstChild(group)
-	return folder and folder:FindFirstChild(name)
-end
-
 local function playSound(position: Vector3)
-	local sfx = asset("Sounds", "Sfx")
+	local sfx = Effects.asset("Sounds", "Sfx")
 	local template = sfx and sfx:FindFirstChild("CarWreck")
 	if not template or not template:IsA("Sound") then
 		return
@@ -73,28 +63,8 @@ local function shake(position: Vector3)
 	end
 end
 
--- Emits an emitter's Count particles, Repeats times Interval seconds apart (a rising plume, not one ball).
-local function burst(emitter: ParticleEmitter)
-	local count = emitter:GetAttribute("Count")
-	if type(count) ~= "number" then
-		return
-	end
-	local repeats = emitter:GetAttribute("Repeats")
-	local interval = emitter:GetAttribute("Interval")
-	emitter:Emit(count)
-	if type(repeats) == "number" and type(interval) == "number" then
-		for index = 1, repeats - 1 do
-			task.delay(interval * index, function()
-				if emitter.Parent then
-					emitter:Emit(count)
-				end
-			end)
-		end
-	end
-end
-
 local function explode(position: Vector3)
-	local template = asset("VFX", "CarExplosion")
+	local template = Effects.asset("VFX", "CarExplosion")
 	if not template or not template:IsA("BasePart") then
 		return
 	end
@@ -113,11 +83,11 @@ local function explode(position: Vector3)
 
 	for _, item in holder:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
-			burst(item)
+			Effects.burst(item)
 		elseif item:IsA("PointLight") then
 			item.Brightness = fx.LightBrightness
 			item.Range = fx.LightRange
-			tween(item, fx.LightTime, { Brightness = 0 })
+			Effects.tween(item, fx.LightTime, { Brightness = 0 })
 		end
 	end
 	shake(position)
@@ -129,7 +99,7 @@ local function ignite(part: Instance)
 	if not part:IsA("BasePart") then
 		return
 	end
-	local template = asset("VFX", "WreckFire")
+	local template = Effects.asset("VFX", "WreckFire")
 	local burn = template and template:FindFirstChild("Burn")
 	if not burn then
 		return
@@ -141,7 +111,7 @@ local function ignite(part: Instance)
 			if item:IsA("ParticleEmitter") then
 				item.Enabled = false
 			elseif item:IsA("PointLight") then
-				tween(item, 1.5, { Brightness = 0 })
+				Effects.tween(item, 1.5, { Brightness = 0 })
 			end
 		end
 		Debris:AddItem(fire, FIRE_FADE)

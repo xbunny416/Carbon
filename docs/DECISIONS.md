@@ -439,3 +439,23 @@ Done in this PR (Claude's calls on how, where the bible was silent):
 - **Not built yet (next PR):** parts shearing off on ordinary hits, damaged cars smoking and burning, wrecks as obstacles
   that can still be rammed, burning oil barrels, scorch marks on the ground. Not checked with two real players
   (chain blast tested by aiming a Blast at the player's own car).
+
+## Crash chaos on every hit (2026-12-21, step 2 of the realistic look)
+
+Step 2 of the order agreed with the owner (see "Look change"): not only a wreck but every hard hit should show it.
+Claude's calls on how:
+- **Shearing:** a hit that takes 8+ health off a car that survives it tears off chunks of body, one more chunk for every
+  14 more damage, at most 3 (a full-speed ram of ~45 damage = 3 chunks). The chunks are the same ones a wreck uses
+  (3 x 2 x 4 cells of the body), chosen by weight: the outside cells (bumpers, fenders, tailgate) are 3 times likelier
+  than the cab. They fly away at 25–60 studs/s with real physics and lie 30 s (at most 24 lie around; the oldest
+  vanishes). The body parts weigh nothing, so a car does not drive differently with a missing hood; it just looks hit.
+  The layout of the cells is worked out once from the whole body, so a chunk is the same chunk at the first hit and
+  at the wreck, and a wreck only flings what is still on.
+- **Hit effects:** the server tells every client where a car was hit and how hard (`CarHit`); they throw sparks (streak
+  particles), paint / metal flecks and a puff of dust there, and the camera jolts if it is near (shake up to 90 studs).
+- **Damaged cars smoke, then burn:** below half health grey-then-dark smoke from the hood, thicker the lower it goes;
+  below a quarter flames and an orange glow. Done on each client from the replicated Health attribute, so no network
+  traffic; a wrecked car loses it (the wreck's own fire takes over). The smoke comes from 30% of the chassis length ahead
+  of its middle, 2.4 studs up, the same for every car.
+- **No gameplay change:** damaged cars don't lose speed or power. Not built (not asked): a damaged car's top speed
+  dropping, wheels coming off before the wreck, tires going flat, the hood flying off at low health.

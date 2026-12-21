@@ -29,6 +29,36 @@ return {
 		ShakeRadius = 170, -- the camera shakes within this many studs of the blast...
 		ShakeStrength = 1, -- ...by this much (0..1) at the blast, less further out
 	},
+	-- Crash chaos on every hit (Services/WreckService.shear, Controllers/CrashController): a hard hit shears chunks of
+	-- body off the car, which fly away and lie there for a while, and throws sparks and dust where it happened.
+	Shear = {
+		MinHit = 8, -- health a hit must take off before anything shears off
+		PerChunk = 14, -- one more chunk for every this much more damage...
+		MaxChunks = 3, -- ...up to this many in one hit
+		SpeedMin = 25, -- studs/s a sheared chunk flies away (sideways)...
+		SpeedMax = 60,
+		LiftMin = 14, -- ...and up
+		LiftMax = 38,
+		Spin = 7, -- rad/s of random tumble
+		MaxLoose = 24, -- sheared chunks lying around at once (the oldest vanishes first)
+		LooseLife = 30, -- seconds a sheared chunk lies there
+		EdgeWeight = 3, -- chunks on the outside of the car are this many times likelier to shear than inner ones
+	},
+	-- A hit's sparks and dust (Assets.VFX.CarHit) and the camera jolt of one near you.
+	Hit = {
+		ShakeRadius = 90, -- studs
+		ShakeStrength = 0.4, -- trauma (0..1) at the hit for the hardest hit (MaxHit), less for softer ones and further out
+	},
+	-- A damaged car smokes below SmokeBelow of its health and burns below FireBelow (Assets.VFX.DamageFx).
+	Smoke = {
+		SmokeBelow = 0.5,
+		FireBelow = 0.25,
+		SmokeRateMin = 4, -- particles per second just under SmokeBelow...
+		SmokeRateMax = 22, -- ...and at the edge of a wreck
+		FlameRate = 26, -- flames per second once it burns
+		HoodAhead = 0.3, -- where the smoke comes from, as a share of the chassis length ahead of its middle
+		HoodHeight = 2.4, -- studs above the chassis
+	},
 	-- What is left of a wrecked car (Services/WreckService, Shared/WreckRules): it is blown apart with real physics
 	-- into the hull, chunks of body and loose wheels, scorched and burning, and lies there for Life seconds.
 	Wreck = {

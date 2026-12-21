@@ -143,5 +143,41 @@ return {
 			end
 		end
 		expect.truthy(flames and smoke and glow, "flames, smoke and a light")
+
+		local hit = vfx and vfx:FindFirstChild("CarHit")
+		expect.truthy(hit ~= nil, "VFX.CarHit")
+		local hitEmitters: { [string]: boolean } = {}
+		for _, item in hit:GetDescendants() do
+			if item.ClassName == "ParticleEmitter" then
+				hitEmitters[item.Name] = true
+				expect.truthy(
+					string.find(item.Texture, "rbxasset://textures/particles/", 1, true) ~= nil,
+					`{item.Name} texture`
+				)
+				local count = item:GetAttribute("Count")
+				expect.truthy(type(count) == "number" and count > 0, `{item.Name} has a Count`)
+			end
+		end
+		for _, name in { "Sparks", "Flecks", "Dust" } do
+			expect.truthy(hitEmitters[name], `a hit emitter named {name}`)
+		end
+
+		local fx = vfx and vfx:FindFirstChild("DamageFx")
+		expect.truthy(fx ~= nil, "VFX.DamageFx")
+		local engine = fx:FindFirstChild("Engine")
+		expect.truthy(engine ~= nil and engine.ClassName == "Attachment", "the Engine attachment the client copies")
+		local fxFound: { [string]: boolean } = {}
+		for _, item in engine:GetChildren() do
+			fxFound[item.Name] = true
+			if item.ClassName == "ParticleEmitter" then
+				expect.equal(item.Enabled, false, `{item.Name} starts off`)
+				expect.equal(item.Rate, 0, `{item.Name} has no rate until the client sets it`)
+				expect.truthy(
+					string.find(item.Texture, "rbxasset://textures/particles/", 1, true) ~= nil,
+					`{item.Name} texture`
+				)
+			end
+		end
+		expect.truthy(fxFound.Smoke and fxFound.Flames and fxFound.Light, "smoke, flames and a light")
 	end,
 }

@@ -46,7 +46,15 @@ local function number(car: Model, name: string): number
 	return if type(value) == "number" then value else 0
 end
 
--- Takes `amount` of health off a car; at 0 it is wrecked (`attacker` is told).
+local hitHandler: ((car: Model, amount: number) -> ())? = nil
+
+-- Who shears parts off a car that survived a hit (Services/WreckService).
+function DamageService.setHitHandler(handler: (car: Model, amount: number) -> ())
+	hitHandler = handler
+end
+
+-- Takes `amount` of health off a car; at 0 it is wrecked (`attacker` is told). A hit that doesn't wreck it throws sparks
+-- and dust where it happened (CarHit) and shears chunks off it.
 local function hurt(player: Player, car: Model, amount: number, attacker: Player?)
 	if amount <= 0 or car:GetAttribute("Wrecked") == true then
 		return
@@ -54,6 +62,13 @@ local function hurt(player: Player, car: Model, amount: number, attacker: Player
 	local after = DamageRules.apply(number(car, "Health"), amount)
 	car:SetAttribute("Health", after)
 	if after > 0 then
+		local chassis = car.PrimaryPart
+		if chassis then
+			Net.fireAll("CarHit", chassis.Position, math.clamp(amount / Config.Damage.MaxHit, 0, 1))
+		end
+		if hitHandler then
+			hitHandler(car, amount)
+		end
 		return
 	end
 	if attacker and attacker ~= player then

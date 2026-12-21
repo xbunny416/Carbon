@@ -23,6 +23,9 @@ local Definitions: { [string]: Definition } = {
 	Notify = { Kind = "Event", Direction = "ToClient" },
 	-- Server -> every client: a car was wrecked (health 0); play the explosion there. (position: Vector3)
 	CarWrecked = { Kind = "Event", Direction = "ToClient" },
+	-- Server -> every client: a car took a hit and survived; throw sparks and dust there. (position: Vector3,
+	-- strength: 0..1, how hard it was)
+	CarHit = { Kind = "Event", Direction = "ToClient" },
 	-- Server -> client: the player's full saved data once it loads. (data: PlayerData)
 	DataSync = { Kind = "Event", Direction = "ToClient" },
 	-- Server -> client: one top-level field of the player's data changed. (key: string, value: any)
