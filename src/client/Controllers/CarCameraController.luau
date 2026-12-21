@@ -5,7 +5,7 @@
 	  - Smoothly scales FOV with speed and Boost (CarRules.targetFov).
 	  - Shifts Humanoid.CameraOffset for subtle turn look-ahead and longitudinal G-force lag.
 	  - Adds terrain suspension rumble (stronger on sand/rock than dirt roads) plus landing and crash jolts
-	    when CameraShake is enabled in Settings.
+	    when CameraShake is enabled in Settings. Explosions add to the same jolt (addTrauma), driving or on foot.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,6 +46,28 @@ local function surfaceRoughness(surface: CarRules.SurfaceKind): number
 	return 1
 end
 
+-- Shakes the camera by the current jolt plus `rumble`, if CameraShake is on in Settings.
+local function applyShake(camera: Camera, rumble: number)
+	if SettingsController.get("CameraShake") ~= true then
+		return
+	end
+	local now = os.clock()
+	local jolt = trauma * trauma
+	local total = rumble + jolt * 0.65
+	if total > 0.002 then
+		local sx = math.sin(now * 37.3) * 0.45 * total
+		local sy = math.cos(now * 43.7) * 0.55 * total
+		local roll = math.sin(now * 29.1) * 0.018 * jolt
+		local pitch = math.cos(now * 33.9) * 0.014 * jolt
+		camera.CFrame = camera.CFrame * CFrame.new(sx, sy, 0) * CFrame.Angles(pitch, 0, roll)
+	end
+end
+
+-- A jolt of `amount` (0..1) on top of any shake already going (an explosion nearby).
+function CarCameraController.addTrauma(amount: number)
+	trauma = math.min(1, trauma + math.max(amount, 0))
+end
+
 local function onRenderStep(dt: number)
 	local camera = workspace.CurrentCamera
 	if not camera then
@@ -67,7 +89,8 @@ local function onRenderStep(dt: number)
 			appliedOffset = false
 		end
 		smoothedLag = Vector3.zero
-		trauma = 0
+		trauma = math.max(0, trauma - camCfg.ShakeDecay * dt)
+		applyShake(camera, 0)
 		lastLandingSeq = t.LandingSeq
 		lastCrashSeq = t.CrashSeq
 		return
@@ -106,20 +129,8 @@ local function onRenderStep(dt: number)
 	end
 	trauma = math.max(0, trauma - camCfg.ShakeDecay * dt)
 
-	if SettingsController.get("CameraShake") == true then
-		local now = os.clock()
-		local groundFactor = if t.Grounded > 0 then speedRatio * surfaceRoughness(t.Surface) else 0
-		local rumble = camCfg.TerrainShake * groundFactor * 0.18
-		local jolt = trauma * trauma
-		local total = rumble + jolt * 0.65
-		if total > 0.002 then
-			local sx = math.sin(now * 37.3) * 0.45 * total
-			local sy = math.cos(now * 43.7) * 0.55 * total
-			local roll = math.sin(now * 29.1) * 0.018 * jolt
-			local pitch = math.cos(now * 33.9) * 0.014 * jolt
-			camera.CFrame = camera.CFrame * CFrame.new(sx, sy, 0) * CFrame.Angles(pitch, 0, roll)
-		end
-	end
+	local groundFactor = if t.Grounded > 0 then speedRatio * surfaceRoughness(t.Surface) else 0
+	applyShake(camera, camCfg.TerrainShake * groundFactor * 0.18)
 end
 
 function CarCameraController.Start(_self: any)

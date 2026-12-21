@@ -397,3 +397,45 @@ steering target at 0 (straight), the logged front-wheel steer angle (`Steer.Curr
   driving cars with the old light hubs (the car's body part was gone, the wheels were left behind). That fits a physics
   blow-up that flings the body out of the world, and it did not happen again in about 25 runs on the heavy hubs; not
   proven. If a car ever disappears, tell Claude.
+
+## Look change: realistic Wreckfest-style demolition (2026-12-21, owner)
+
+Owner: "rn look to cartoon and i want it to be more realistic like more wild, more exaggerate bomb, more chaos like
+physic and no AI slop look". Claude looked at the current Studio view first (flat pastel sand, teal blocky cacti, hazy
+flat mesas) and asked three things; the owner answered:
+- **Which realistic look?** Wreckfest demolition (over Mad Max gritty or a clean racer): mud and dirt, cars that crumple
+  and lose parts. **What first?** Explosions + crash chaos (the recommended order). **Where do models and textures come
+  from?** "1 + 2": parts built in code with Studio-generated PBR materials, **and** free Creator Store meshes (Claude
+  shows candidates and the owner approves before anything is used).
+- This **reverses** the blocky-parts style (2026-11-19). CLAUDE.md (Taste, Standing decisions, Status) and bible §3 say
+  so; the `roblox-blocky-parts-style` skill is left in the repo but no longer applies. Order of work agreed: (1) this
+  PR, explosions and wreck chaos; (2) crash chaos on every hit: parts shear off, damaged cars smoke and burn; (3)
+  lighting + ground realism; (4) realistic car models; (5) map props; HUD polish after. Nothing in the map or the cars
+  changed yet, so they still look like the old style until their turn.
+
+Done in this PR (Claude's calls on how, where the bible was silent):
+- **Real particles, from the engine's own textures** (`rbxasset://textures/particles/fire_main.dds`, `smoke_main.dds`,
+  `explosion01_main.dds`; checked in Studio that they render): never the default white sparkle (the owner's asset rule).
+  `assets/vfx/Particles` turns plain tables into emitters; the asset builder writes them (Lune supports every property).
+- **The blast is layered, not one ball:** Fireball + Core (bright, fast), a dust ring along the ground
+  (`Disc` shape, found by a ray under the wreck), a smoke plume emitted in 7 bursts 0.2 s apart so it rises as a column
+  with lighter puffs among the dark, embers that streak and fall. First versions were a solid black ball (all smoke
+  at once, nearly opaque) and a flash light that blew the sand out to flat yellow; both fixed (see LESSONS).
+- **The car is not removed, it is wrecked:** `CarService.wreck` hands the car to `WreckService` (a handler hook, so
+  CarService doesn't depend on it), which cuts the body into chunks and flings them. Real physics, server-simulated;
+  parts below `SmallPart` studs³ don't collide so ~270 parts stay cheap; lifetime 24 s, at most 4 wrecks. Chunking
+  is by position (3 x 2 x 4 cells of the body's extent) so it works for every car without per-car names.
+- **Tires come off, the hidden steering cubes are deleted** (with the arms and shocks welded to them) so no loose
+  hardware falls through the ground.
+- **Chain blast (my call, flagged):** a wreck shoves and hurts cars within 55 studs (up to 32 health, 70 studs/s),
+  0.2 s later so it ripples. Safe in the spawn center and for 3 s after a car appears; nobody gets kill credit; one
+  blast can never wreck a full car. This is gameplay the owner didn't ask for in so many words ("more chaos like
+  physic"): tell Claude if it is too much, every number is in `Config.Damage.Wreck`.
+- **Camera shake** now also works on foot (it used to run only while driving), scaled by distance to the blast.
+- **Dev panel gets a Blast button** (a wreck-sized explosion 25 studs in front of you): the only way to test the chain
+  blast with one player.
+- **Sound is still missing:** the `CarWreck` slot is empty. A free Creator Store explosion sound needs the owner's OK
+  and an id (ask before anything that isn't clearly free).
+- **Not built yet (next PR):** parts shearing off on ordinary hits, damaged cars smoking and burning, wrecks as obstacles
+  that can still be rammed, burning oil barrels, scorch marks on the ground. Not checked with two real players
+  (chain blast tested by aiming a Blast at the player's own car).

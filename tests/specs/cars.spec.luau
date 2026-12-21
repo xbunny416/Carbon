@@ -202,6 +202,23 @@ return {
 			end
 		end
 	end,
+	["every car keeps its body welds in Chassis.Welds, from the chassis to each body part (WreckService cuts the body up with them)"] = function()
+		local folder = built.Models.Cars
+		for name in Config.Cars.Models do
+			local car = folder:FindFirstChild(name)
+			local chassis = car.PrimaryPart
+			local welds = car:FindFirstChild("Welds", true)
+			expect.truthy(welds ~= nil and welds.Parent == chassis, `{name} has Chassis.Welds`)
+			local count = 0
+			for _, weld in welds:GetChildren() do
+				if weld.ClassName == "WeldConstraint" then
+					expect.truthy(weld.Part0 == chassis, `{name}.{weld.Name} is welded from the chassis`)
+					count += 1
+				end
+			end
+			expect.truthy(count >= 40, `{name} has body welds ({count})`)
+		end
+	end,
 	["the steering strut and knuckle are heavy and big enough to hold the motor torque (front wheels shook when they weighed 0.5)"] = function()
 		local folder = built.Models.Cars
 		for name in Config.Cars.Models do

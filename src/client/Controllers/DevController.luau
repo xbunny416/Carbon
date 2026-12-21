@@ -22,6 +22,7 @@ local MenuController = require(script.Parent:WaitForChild("MenuController"))
 local DevController = {}
 
 local ROW_GAP = 0.015 -- gap between buttons in a row (fraction of the row)
+local SECTION_HEIGHT = 0.225 -- height of one titled row of buttons (four of them fit the panel)
 
 local player = Players.LocalPlayer
 local firstButton: TextButton? = nil
@@ -42,7 +43,7 @@ local function addRow(
 	local section = Instance.new("Frame")
 	section.Name = title
 	section.BackgroundTransparency = 1
-	section.Size = UDim2.fromScale(1, 0.3)
+	section.Size = UDim2.fromScale(1, SECTION_HEIGHT)
 	section.LayoutOrder = order
 	section.Parent = parent
 	Kit.list(section, Enum.FillDirection.Vertical, UDim.new(0.04, 0))

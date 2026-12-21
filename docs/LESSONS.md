@@ -115,6 +115,24 @@ line whenever a new one costs time.
   records into a Workspace attribute, then read it back. Pick a start heading with a ray scan first: a rock 240 studs out
   ended two runs. Re-position a car with `PivotTo` on the server and zero its velocities.
 
+- **Particle smoke is a black ball unless you stagger it and thin it (2026-12-21):** 30 big smoke sprites emitted in
+  one burst with nearly zero transparency overlap into one solid black sphere (soft edge, no billows) and look
+  like cartoon ink. Emit the plume in several bursts a fraction of a second apart (`Repeats` / `Interval` attributes,
+  `WreckController.burst`), start it at transparency 0.5, add smaller lighter puffs, and keep the dust ring thin. Judge
+  explosions in slow motion (`ParticleEmitter.TimeScale` ~0.12 on a clone) **and** real time from 60–80 studs: a
+  screenshot taken by the MCP lands ~1–1.5 s after the call, so the first half second is only visible in slow motion.
+- **A flash PointLight on pale sand blows out to flat yellow:** Brightness 18 / Range 100 over a pale sand floor
+  (plus Bloom) turned half the screen flat. 4 / 55 reads as a flash. Test lights on the real ground, not a dark scene.
+- **`require` from `execute_luau` is not the game's module:** a ModuleScript required from the MCP command context
+  is a separate copy with its own empty state (`CarService.all()` was empty, so a blast hit nothing). Test server logic
+  through the real game (a dev button, a remote), not by requiring services from `execute_luau`.
+- **Find parts by what the builder really made:** the weld folder of every car is `Chassis.Welds`, not `Car.Welds`; the
+  first `WreckService` looked in the wrong place, cut nothing, and the wreck landed almost intact (a screenshot showed
+  it, the specs did not). `cars.spec` now checks that folder. When an effect "works" but looks weak, count the parts afterwards.
+- **A chunk of a car needs a non-massless root to be a body:** body parts are `Massless`; once re-welded around the
+  biggest part of a chunk, that root is made non-massless and collidable so the chunk has weight and lands. Hidden or
+  tiny parts stay non-colliding (`SmallPart`).
+
 ## Store art
 
 - Headless Chromium needs software GL (`--use-gl=angle --use-angle=swiftshader`) for three.js.

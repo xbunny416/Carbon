@@ -19,6 +19,7 @@ local CAR_BUILDERS: { [string]: any } = {
 }
 local OilBarrel = require("./props/OilBarrel")
 local CarExplosion = require("./vfx/CarExplosion")
+local WreckFire = require("./vfx/WreckFire")
 
 local Assets = {}
 
@@ -88,7 +89,9 @@ end
 function Assets.build(): any
 	local Config = Shim.require(Shim.game.ReplicatedStorage.Shared.Config)
 	local root = folder("Assets")
-	CarExplosion.build().Parent = folder("VFX", root)
+	local vfx = folder("VFX", root)
+	CarExplosion.build().Parent = vfx
+	WreckFire.build().Parent = vfx
 	sounds(Config, root)
 	animations(Config, root)
 	local models = folder("Models", root)

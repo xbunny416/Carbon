@@ -77,6 +77,7 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   (-25 health; the 4th press wrecks a full starter car), *Wreck car* (explosion, driver stands beside it, press Spawn car).
 - **Oil barrels:** *Drop barrel* (one floats 14 studs in front of you; drive into it with a part-empty tank to refuel),
   *Clear oil* (every barrel gone), *Oil spawning: ON / OFF* (OFF = no new barrels, so Clear oil stays clear).
+- **Chaos → Blast:** a wreck-sized explosion 25 studs in front of you (see Wrecks and explosions below).
 - **Teleport:** Center / Scrublands / Mesa Flats / Badlands put you (and your car, upright, at rest) on open ground
   in that zone — also while you drive. Nothing should be inside you, no crash damage on arrival, no "Dev: no open
   ground" unless a try really finds no room (press again).
@@ -93,6 +94,23 @@ feature; after each playtest, a dated line with the owner's notes and what was f
 - If a wheel looks crooked at a standstill or the car feels different, tell Claude which car and what you did.
 - How it was measured (for Claude, in Studio): log `Wheels.FL.Steer.CurrentAngle` against `TargetAngle` per speed bin
   while holding W (see LESSONS.md); every car must stay under about 1° with the target at 0.
+
+## Wrecks and explosions (2026-12-21)
+
+- Wreck a car (hit things until health is 0, or Dev panel → **Wreck car**): a loud flash of fire, a ring of dust racing
+  out along the sand, embers, then a tall column of dark smoke. The car **flies apart**: tires bounce away, panels
+  and chunks scatter 40–100 studs, the hull flips through the air and lands scorched and burning; flames and smoke
+  burn on the hull and on two pieces for about 18 s, the pieces vanish after about 24 s. The camera shakes if you are
+  near (Settings → Camera Shake must be on). You stand beside it, unhurt; **Spawn car** works at once.
+- Dev panel → **Chaos → Blast**: the same explosion 25 studs in front of you with no car wrecked. A car within about 55
+  studs is shoved away and loses health (about 17 at 25 studs). **Not** in the spawn center and not for 3 s after spawning.
+- With **2 players** (Test → Clients and Servers): park near each other, wreck one: the other car should be thrown
+  and hurt a little; nearly dead cars can chain-wreck.
+- Performance: wreck several cars in a row (Dev panel): at most 4 wrecks stay (the oldest vanishes at once); frame rate
+  should stay fine on your PC; tell Claude if it stutters.
+- If it is too much or too little: `Config.Damage.Wreck` (flight speeds, how many chunks, burn / life time, blast
+  radius / damage / push) and `Config.Damage.Explosion` (flash light, camera shake). The look of the particles lives in
+  `assets/vfx/CarExplosion.luau` / `WreckFire.luau` (run `lune run assets/build` after editing).
 
 ## Playtests
 
@@ -183,3 +201,11 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   Fixed in `CarKit` (PR #23); all three cars now stay within 0.7° of straight. **Check:** the Front wheels section above.
   If a different wheel problem is meant (a wheel that sticks, the wrong turn direction, looks bent), tell Claude exactly
   what you see and when.
+
+- **2026-12-21 (owner):** "rn look to cartoon and i want it to be more realistic, more wild, more exaggerated bomb, more
+  chaos like physics, no AI slop look". Chosen with the owner: Wreckfest-style demolition, explosions + crash chaos
+  first (PR #24, see DECISIONS.md). Claude checked it in Studio with one player: the blast in slow motion and real time,
+  a car wrecked while parked and while driving at speed, respawn while a wreck still burns, the blast shoving / hurting
+  a car (Blast button), cleanup after 24 s, no script errors. **Please check:** the Wrecks and explosions section above,
+  and tell Claude what feels weak or too much (bigger / smaller blast, more or fewer flying pieces, smoke too dark ...).
+  The map and the cars still have the old look: that comes next, one step per PR.

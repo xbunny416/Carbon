@@ -39,6 +39,7 @@ local cars: { [Player]: Model } = {}
 local lastSpawn: { [Player]: number } = {}
 local spawnedBefore: { [Player]: boolean } = {}
 local flipping: { [Player]: boolean } = {}
+local wreckHandler: ((car: Model) -> ())? = nil
 
 -- The player's car, if it still exists.
 function CarService.get(player: Player): Model?
@@ -416,10 +417,16 @@ function CarService.setStalled(player: Player, car: Model, stalled: boolean)
 	end
 end
 
+-- Who blows a wrecked car apart (Services/WreckService); without one a wrecked car is just removed.
+function CarService.setWreckHandler(handler: (car: Model) -> ())
+	wreckHandler = handler
+end
+
 --[[
 	Wrecks a car (its Health reached 0, Services/DamageService; bible §5.5): the driver, if seated, is put down beside
-	it unhurt, every client gets the explosion (CarWrecked, where it was), the car is removed, and its owner may spawn
-	a new one right away (no cooldown: it is gone) — with at least Config.Cars.RespawnFuel in the tank.
+	it unhurt, every client gets the explosion (CarWrecked, where it was), the car stops being its owner's and is
+	handed to the wreck handler (it blows apart and burns for a while), and its owner may spawn a new one right away
+	(no cooldown: it is gone) — with at least Config.Cars.RespawnFuel in the tank.
 ]]
 function CarService.wreck(player: Player, car: Model)
 	if car:GetAttribute("Wrecked") == true then
@@ -432,7 +439,14 @@ function CarService.wreck(player: Player, car: Model)
 	Net.fireAll("CarWrecked", position)
 	Net.fireClient("Notify", player, "Damage.Wrecked")
 	lastSpawn[player] = nil
-	car:Destroy()
+	if cars[player] == car then
+		cars[player] = nil
+	end
+	if wreckHandler then
+		wreckHandler(car)
+	else
+		car:Destroy()
+	end
 end
 
 function CarService.Init(_self: any)
