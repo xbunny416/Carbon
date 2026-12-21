@@ -10,6 +10,7 @@
 	    MaxWrecks lie around, the oldest is removed first;
 	  - BlastDelay later its blast reaches the other cars within BlastRadius: they are shoved away and hurt (less with
 	    distance), so a car wrecked next to others can wreck them too.
+	  - A hit that doesn't wreck a car still shears chunks off it (shear): Config.Damage.Shear.
 	The wreck belongs to nobody: it is no longer the owner's car (CarService forgets it, Spawn car works at once).
 ]]
 local CollectionService = game:GetService("CollectionService")
@@ -90,57 +91,111 @@ local function stripSuspension(car: Model)
 end
 
 type Entry = { Part: BasePart, Weld: WeldConstraint, Local: { number } }
+type Chunk = { Cell: { number }, Members: { Entry } }
+type Layout = { Lo: { number }, Hi: { number }, Home: string }
 
--- Cuts the body into chunks that fly off on their own; returns each flying chunk's root part.
-local function cut(car: Model, chassis: BasePart): { BasePart }
-	local welds = car:FindFirstChild("Welds", true) -- the folder of welds from the chassis to every body part
+local layouts: { [Model]: Layout } = setmetatable({}, { __mode = "k" }) :: any
+local loose: { { BasePart } } = {} -- the parts of every sheared chunk still lying around, oldest first
+
+-- The body parts still welded to the chassis (the folder of welds from the chassis to every body part), with where
+-- each sits in the car's own space.
+local function entriesOf(car: Model, chassis: BasePart): { Entry }
+	local welds = car:FindFirstChild("Welds", true)
 	local entries: { Entry } = {}
-	local lo = { math.huge, math.huge, math.huge }
-	local hi = { -math.huge, -math.huge, -math.huge }
 	if welds then
 		for _, weld in welds:GetChildren() do
 			if weld:IsA("WeldConstraint") and weld.Part0 == chassis and weld.Part1 then
 				local at = chassis.CFrame:PointToObjectSpace(weld.Part1.Position)
-				local position = { at.X, at.Y, at.Z }
-				for axis = 1, 3 do
-					lo[axis] = math.min(lo[axis], position[axis])
-					hi[axis] = math.max(hi[axis], position[axis])
-				end
-				table.insert(entries, { Part = weld.Part1, Weld = weld, Local = position })
+				table.insert(entries, { Part = weld.Part1, Weld = weld, Local = { at.X, at.Y, at.Z } })
 			end
+		end
+	end
+	return entries
+end
+
+-- How the body is cut up, worked out once from the whole body (before anything has come off), so a chunk is the same
+-- chunk at the first hit and at the wreck.
+local function layoutOf(car: Model, entries: { Entry }): Layout
+	local known = layouts[car]
+	if known then
+		return known
+	end
+	local lo = { math.huge, math.huge, math.huge }
+	local hi = { -math.huge, -math.huge, -math.huge }
+	for _, entry in entries do
+		for axis = 1, 3 do
+			lo[axis] = math.min(lo[axis], entry.Local[axis])
+			hi[axis] = math.max(hi[axis], entry.Local[axis])
 		end
 	end
 	local wreck = Config.Damage.Wreck
-	local grid = { wreck.GridX, wreck.GridY, wreck.GridZ }
-	local home = WreckRules.chunkKey({ 0, 0, 0 }, lo, hi, grid) -- the chunk around the hull stays with it
-	local chunks: { [string]: { Entry } } = {}
-	for _, entry in entries do
-		local key = WreckRules.chunkKey(entry.Local, lo, hi, grid)
-		chunks[key] = chunks[key] or {}
-		table.insert(chunks[key], entry)
-	end
+	local layout = {
+		Lo = lo,
+		Hi = hi,
+		-- the chunk around the hull stays with it
+		Home = WreckRules.chunkKey({ 0, 0, 0 }, lo, hi, { wreck.GridX, wreck.GridY, wreck.GridZ }),
+	}
+	layouts[car] = layout
+	return layout
+end
 
+-- The parts still on the car, grouped by chunk.
+local function chunksOf(entries: { Entry }, layout: Layout): { [string]: Chunk }
+	local wreck = Config.Damage.Wreck
+	local grid = { wreck.GridX, wreck.GridY, wreck.GridZ }
+	local chunks: { [string]: Chunk } = {}
+	for _, entry in entries do
+		local key = WreckRules.chunkKey(entry.Local, layout.Lo, layout.Hi, grid)
+		local chunk = chunks[key]
+		if not chunk then
+			local cell = {}
+			for axis = 1, 3 do
+				cell[axis] = WreckRules.slice(entry.Local[axis], layout.Lo[axis], layout.Hi[axis], grid[axis])
+			end
+			chunk = { Cell = cell, Members = {} }
+			chunks[key] = chunk
+		end
+		table.insert(chunk.Members, entry)
+	end
+	return chunks
+end
+
+-- Frees a chunk from the chassis and welds it together around its biggest part (its root), which weighs something and
+-- collides, as do the larger parts, so it lands and tumbles instead of falling through. Returns the root.
+local function detach(chunk: Chunk): BasePart
+	local root = chunk.Members[1].Part
+	for _, entry in chunk.Members do
+		if volume(entry.Part) > volume(root) then
+			root = entry.Part
+		end
+	end
+	local small = Config.Damage.Wreck.SmallPart
+	for _, entry in chunk.Members do
+		entry.Weld:Destroy()
+		if entry.Part ~= root then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = entry.Part
+			weld.Parent = root
+		end
+		if volume(entry.Part) >= small then
+			entry.Part.CanCollide = true
+		end
+	end
+	root.Massless = false
+	root.CanCollide = true
+	return root
+end
+
+-- Cuts the body into chunks that fly off on their own; returns each flying chunk's root part.
+local function cut(car: Model, chassis: BasePart): { BasePart }
+	local entries = entriesOf(car, chassis)
+	local layout = layoutOf(car, entries)
 	local roots: { BasePart } = {}
-	for key, members in chunks do
-		if key == home then
-			continue
+	for key, chunk in chunksOf(entries, layout) do
+		if key ~= layout.Home then
+			table.insert(roots, detach(chunk))
 		end
-		local root = members[1].Part
-		for _, entry in members do
-			if volume(entry.Part) > volume(root) then
-				root = entry.Part
-			end
-		end
-		for _, entry in members do
-			entry.Weld:Destroy()
-			if entry.Part ~= root then
-				local weld = Instance.new("WeldConstraint")
-				weld.Part0 = root
-				weld.Part1 = entry.Part
-				weld.Parent = root
-			end
-		end
-		table.insert(roots, root)
 	end
 	return roots
 end
@@ -216,6 +271,85 @@ end
 	Blows `car` (already wrecked by CarService: its driver is out, its owner told, the explosion sent to the clients)
 	into a burning wreck.
 ]]
+-- Removes a sheared chunk's parts (and forgets it).
+local function dropLoose(parts: { BasePart })
+	local index = table.find(loose, parts)
+	if index then
+		table.remove(loose, index)
+	end
+	for _, part in parts do
+		part:Destroy()
+	end
+end
+
+--[[
+	A hit of `damage` health shears chunks of body off a car that survived it (Config.Damage.Shear): up to MaxChunks,
+	likelier from the outside of the car (a bumper, a fender, a tailgate) than the cab. They fly away with real physics
+	and lie there LooseLife seconds; at most MaxLoose lie around.
+]]
+function WreckService.shear(car: Model, damage: number)
+	local chassis = car.PrimaryPart
+	if not chassis or car:GetAttribute("Wrecked") == true then
+		return
+	end
+	local shear = Config.Damage.Shear
+	local count = WreckRules.shearCount(damage, shear.MinHit, shear.PerChunk, shear.MaxChunks)
+	if count == 0 then
+		return
+	end
+	local entries = entriesOf(car, chassis)
+	local layout = layoutOf(car, entries)
+	local chunks = chunksOf(entries, layout)
+	local keys: { string } = {}
+	local weights: { number } = {}
+	local grid = { Config.Damage.Wreck.GridX, Config.Damage.Wreck.GridY, Config.Damage.Wreck.GridZ }
+	for key, chunk in chunks do
+		if key ~= layout.Home then
+			table.insert(keys, key)
+			table.insert(weights, WreckRules.shearWeight(chunk.Cell[1], chunk.Cell[3], grid, shear.EdgeWeight))
+		end
+	end
+	local velocity = chassis.AssemblyLinearVelocity
+	for _ = 1, count do
+		local index = WreckRules.pick(weights, random:NextNumber())
+		if index == 0 then
+			break
+		end
+		local key = keys[index]
+		table.remove(keys, index)
+		table.remove(weights, index)
+		local root = detach(chunks[key])
+		local offset = root.Position - chassis.Position
+		local vx, vy, vz = WreckRules.launch(
+			offset.X,
+			offset.Z,
+			random:NextNumber(),
+			random:NextNumber(),
+			random:NextNumber(),
+			shear.SpeedMin,
+			shear.SpeedMax,
+			shear.LiftMin,
+			shear.LiftMax
+		)
+		root.AssemblyLinearVelocity = velocity * 0.7 + Vector3.new(vx, vy, vz)
+		root.AssemblyAngularVelocity = randomSpin(shear.Spin)
+		pcall(function()
+			root:SetNetworkOwner(nil)
+		end)
+		local parts: { BasePart } = {}
+		for _, entry in chunks[key].Members do
+			table.insert(parts, entry.Part)
+		end
+		table.insert(loose, parts)
+		task.delay(shear.LooseLife, function()
+			dropLoose(parts)
+		end)
+	end
+	while #loose > shear.MaxLoose do
+		dropLoose(loose[1])
+	end
+end
+
 function WreckService.blow(car: Model)
 	local chassis = car.PrimaryPart
 	if not chassis then
@@ -289,6 +423,7 @@ function WreckService.Init(_self: any)
 		tagged:RemoveTag("BurningWreck") -- leftovers from an edit; real wrecks are tagged when they blow
 	end
 	CarService.setWreckHandler(WreckService.blow)
+	DamageService.setHitHandler(WreckService.shear)
 end
 
 return WreckService

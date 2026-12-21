@@ -28,9 +28,10 @@ and every call made where the bible is silent — read the matching entry before
 - **Fixed (2026-12-19):** front wheels shook under acceleration — heavier, bigger steering strut / knuckle (`CarKit`).
 - **Look changed (2026-12-21):** the owner wants **realistic Wreckfest-style demolition**, not cartoon (see Taste and
   Standing decisions). **Built:** the wreck explosion (real particles, camera shake) and wrecks that blow apart with
-  real physics, burn and chain-blast nearby cars (`Services/WreckService`). **Next, in this order:** crash chaos on
-  every hit (parts shear off, damaged cars smoke and burn), then lighting + ground realism, then realistic car models
-  (free Creator Store meshes only after the owner approves candidates), then map props; HUD polish (bible §8, 2.1) after.
+  real physics, burn and chain-blast nearby cars (`Services/WreckService`), and crash chaos on every hit (chunks shear
+  off, sparks and dust, damaged cars smoke and burn, `Controllers/CrashController`). The owner said "do all step": **next,
+  in this order:** lighting + ground realism, then realistic car models (free Creator Store meshes only after the owner
+  approves candidates), then map props; HUD polish (bible §8, 2.1) after.
 
 ## Who the owner is and how they like to work
 

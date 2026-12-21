@@ -62,6 +62,49 @@ function WreckRules.scorch(channel: number, soot: number, amount: number): numbe
 	return channel + (soot - channel) * math.clamp(amount, 0, 1)
 end
 
+-- How many chunks one hit of `damage` shears off: none under `minHit`, then one more for every `perChunk`, up to `max`.
+function WreckRules.shearCount(damage: number, minHit: number, perChunk: number, max: number): number
+	if damage < minHit or perChunk <= 0 then
+		return 0
+	end
+	return math.min(max, 1 + math.floor((damage - minHit) / perChunk))
+end
+
+-- How likely the chunk in column cx and row cz is to shear: `edgeWeight` if it is on the outside of the grid across or along
+-- the car (a bumper, a fender, a tailgate), 1 if it is inner (the cab, the middle).
+function WreckRules.shearWeight(cx: number, cz: number, grid: { number }, edgeWeight: number): number
+	local outside = cx == 0 or cx == grid[1] - 1 or cz == 0 or cz == grid[3] - 1
+	return if outside then edgeWeight else 1
+end
+
+-- Picks an index of `weights` by the random number `unit` (0..1): the bigger the weight, the likelier. 0 if none.
+function WreckRules.pick(weights: { number }, unit: number): number
+	local total = 0
+	for _, weight in weights do
+		total += math.max(weight, 0)
+	end
+	if total <= 0 then
+		return 0
+	end
+	local target = math.clamp(unit, 0, 1) * total
+	local running = 0
+	for index, weight in weights do
+		running += math.max(weight, 0)
+		if target < running then
+			return index
+		end
+	end
+	return #weights
+end
+
+-- How smoky and how burning a car at `fraction` of its health is, each 0..1 (0 = none): it smokes under `smokeBelow`,
+-- worse the lower it goes, and flames up under `fireBelow`.
+function WreckRules.damageFx(fraction: number, smokeBelow: number, fireBelow: number): (number, number)
+	local smoke = if smokeBelow > 0 then math.clamp((smokeBelow - fraction) / smokeBelow, 0, 1) else 0
+	local fire = if fireBelow > 0 then math.clamp((fireBelow - fraction) / fireBelow, 0, 1) else 0
+	return smoke, fire
+end
+
 -- How many wrecks to remove before adding one more so that no more than `max` lie around.
 function WreckRules.toRemove(count: number, max: number): number
 	return math.max(0, count + 1 - math.max(max, 1))

@@ -20,6 +20,8 @@ local CAR_BUILDERS: { [string]: any } = {
 local OilBarrel = require("./props/OilBarrel")
 local CarExplosion = require("./vfx/CarExplosion")
 local WreckFire = require("./vfx/WreckFire")
+local CarHit = require("./vfx/CarHit")
+local DamageFx = require("./vfx/DamageFx")
 
 local Assets = {}
 
@@ -92,6 +94,8 @@ function Assets.build(): any
 	local vfx = folder("VFX", root)
 	CarExplosion.build().Parent = vfx
 	WreckFire.build().Parent = vfx
+	CarHit.build().Parent = vfx
+	DamageFx.build().Parent = vfx
 	sounds(Config, root)
 	animations(Config, root)
 	local models = folder("Models", root)

@@ -173,6 +173,11 @@ upside down. Shift Lock uses Right Shift so Left Shift stays dedicated to Boost.
   to others can wreck them too. Whoever wrecked it gets "You wrecked Sam's car!" (blast kills credit nobody). The
   owner may press Spawn car straight away (no cooldown; the new car has at least 25 fuel and **full health**).
   There is no repair: a fresh car is the repair.
+- **Crash chaos on every hit** (2026-12-21): a hit that takes 8+ health but doesn't wreck the car shears 1–3 chunks of
+  body off it (more with harder hits, likelier from the outside), which fly away and lie 30 s; sparks, flecks and dust
+  are thrown where it happened and the camera jolts by distance (`Config.Damage.Shear / Hit`, `WreckService.shear`,
+  `Controllers/CrashController`). A car smokes from the hood below half health and burns below a quarter
+  (`Config.Damage.Smoke`, `Assets.VFX.DamageFx`). It still drives the same.
 - **HUD:** a HEALTH bar above the key hints while driving (green, red below 30 %, flashes when hit). A `CarWreck` sound
   slot exists in `Config.Audio` (silent until an id is set).
 

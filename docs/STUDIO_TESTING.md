@@ -112,6 +112,16 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   radius / damage / push) and `Config.Damage.Explosion` (flash light, camera shake). The look of the particles lives in
   `assets/vfx/CarExplosion.luau` / `WreckFire.luau` (run `lune run assets/build` after editing).
 
+## Crash chaos (2026-12-21)
+
+- Ram a rock or another car hard (or Dev panel → **Hurt car**, 25 each): sparks, flecks and dust fly where the car was
+  hit, the camera jolts, and **chunks of body tear off** — a bumper, a fender, the tailgate, a toolbox — and lie on the
+  sand a while (they vanish after about 30 s; the car keeps driving the same).
+- Below **half health** the hood smokes (thicker and darker as health drops); in the **last quarter** it burns with an
+  orange glow. Repair car (Dev) clears it. Wreck it: the usual big explosion, and the sheared pieces go with it.
+- Tune: `Config.Damage.Shear` (what counts as a hard hit, how many chunks, how they fly, how many lie around),
+  `Config.Damage.Hit` (the camera jolt), `Config.Damage.Smoke` (where smoke starts, how thick, where it comes from).
+
 ## Playtests
 
 - **2026-11-19 (owner):** 1. front of the car glitches (flickers), 2. hard to turn and sometimes stuck, 3. cab a
@@ -209,3 +219,8 @@ feature; after each playtest, a dated line with the owner's notes and what was f
   a car (Blast button), cleanup after 24 s, no script errors. **Please check:** the Wrecks and explosions section above,
   and tell Claude what feels weak or too much (bigger / smaller blast, more or fewer flying pieces, smoke too dark ...).
   The map and the cars still have the old look: that comes next, one step per PR.
+
+- **2026-12-21 (owner: "do all step"):** step 2 of the realistic look, crash chaos on every hit (PR #25). Claude checked in
+  Studio with one player: three hurts (each tore off 2 chunks, CarHit arrived), smoke at 25% health, flames at 8%, sheared
+  pieces gone after 30 s, a wreck right after, no script errors. **Please check:** the Crash chaos section above, by
+  really ramming things; say if chunks come off too often / too rarely or the smoke is too much.
